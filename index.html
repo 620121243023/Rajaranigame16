@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raja Rani Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #9c27b0;
+            --secondary-color: #ff9800;
+            --dark-color: #2c003e;
+            --light-color: #f3e5f5;
+            --raja-color: #ffeb3b;
+            --rani-color: #e91e63;
+            --thirudan-color: #4caf50;
+            --kavalar-color: #2196f3;
+            --card-back: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --card-front: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-color), #4a148c);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Top Navigation Bar */
+        .top-nav {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .nav-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--raja-color), var(--rani-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .game-code-display {
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+            padding: 5px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            border: 1px dashed var(--secondary-color);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            margin-bottom: 5px;
+            background: linear-gradient(to right, var(--raja-color), var(--rani-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto 15px;
+            line-height: 1.5;
+        }
+        
+        .game-phase {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+            border: 2px solid var(--primary-color);
+        }
+        
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        @media (min-width: 992px) {
+            .game-section {
+                flex-direction: row;
+            }
+        }
+        
+        .main-game-area {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            flex: 2;
+        }
+        
+        .side-panel {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            flex: 1;
+        }
+        
+        .panel-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            color: var(--secondary-color);
+        }
+        
+        .code-section {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 2px dashed var(--primary-color);
+        }
+        
+        .code-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: 10px;
+            margin: 15px 0;
+            color: var(--secondary-color);
+            text-shadow: 0 0 10px rgba(255, 152, 0, 0.7);
+            font-family: monospace;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .code-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 10px;
+            }
+        }
+        
+        .card {
+            height: 150px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card.locked {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .card-front {
+            background: var(--card-front);
+            transform: rotateY(180deg);
+        }
+        
+        .card-back {
+            background: var(--card-back);
+            color: white;
+        }
+        
+        .card-back i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .card-role {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .card-points {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: gold;
+        }
+        
+        .card-player {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+        
+        /* Players Grid */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .players-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 12px;
+            }
+        }
+        
+        .player-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+            cursor: pointer;
+        }
+        
+        .player-card:hover:not(.voted) {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .player-card.voted {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
+        }
+        
+        .player-card.rank-1 {
+            border-color: gold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+        }
+        
+        .player-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px solid;
+        }
+        
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .player-points {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: gold;
+            margin-bottom: 5px;
+        }
+        
+        .player-role {
+            font-size: 0.9rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.2);
+            margin-top: 5px;
+        }
+        
+        /* Game Action Center */
+        .game-action-center {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid var(--primary-color);
+        }
+        
+        .action-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .action-description {
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        /* Score Board */
+        .score-board {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .score-table th, .score-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .score-table th {
+            background-color: rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+        
+        .score-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Voting Section */
+        .voting-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .voting-instruction {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        /* Instructions */
+        .instructions {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-color), #4a148c);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: var(--secondary-color);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        /* Animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px var(--secondary-color); }
+            50% { box-shadow: 0 0 20px var(--secondary-color); }
+            100% { box-shadow: 0 0 5px var(--secondary-color); }
+        }
+        
+        .glow {
+            animation: glow 3s infinite;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Status Messages */
+        .status-message {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status-info {
+            background: rgba(33, 150, 243, 0.2);
+            border-left: 4px solid #2196F3;
+        }
+        
+        .status-success {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .status-warning {
+            background: rgba(255, 152, 0, 0.2);
+            border-left: 4px solid #FF9800;
+        }
+        
+        /* Leaderboard */
+        .leaderboard-player {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .leaderboard-rank {
+            font-size: 1.5rem;
+            font-weight: bold;
+            width: 50px;
+            text-align: center;
+        }
+        
+        .leaderboard-info {
+            flex: 1;
+        }
+        
+        .leaderboard-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .leaderboard-role {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .leaderboard-points {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: gold;
+        }
+        
+        /* Game Flow Steps */
+        .game-flow {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .flow-step {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .flow-step.active {
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+        
+        .flow-step.completed {
+            color: #4CAF50;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            line-height: 30px;
+            margin-bottom: 5px;
+        }
+        
+        .flow-step.active .step-number {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .flow-step.completed .step-number {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        /* Role Colors */
+        .role-raja { color: #ffeb3b; }
+        .role-rani { color: #e91e63; }
+        .role-thirudan { color: #4caf50; }
+        .role-police { color: #2196f3; }
+        .role-mandhiri { color: #9c27b0; }
+        .role-senapathi { color: #ff9800; }
+        .role-thalapathi { color: #f44336; }
+        .role-amaichar { color: #00bcd4; }
+        .role-palkarar { color: #8bc34a; }
+        .role-bandhari { color: #ffc107; }
+        .role-kavalar { color: #795548; }
+        .role-otturar { color: #607d8b; }
+        .role-dhapalkarar { color: #3f51b5; }
+        .role-dharmakartha { color: #009688; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <div class="top-nav">
+        <div class="nav-left">
+            <div class="nav-title">
+                <i class="fas fa-crown"></i> Raja Rani
+            </div>
+            <button class="nav-btn" id="showScoreboardBtn">
+                <i class="fas fa-trophy"></i> Scoreboard
+            </button>
+            <button class="nav-btn" id="showInstructionsBtn">
+                <i class="fas fa-info-circle"></i> Instructions
+            </button>
+        </div>
+        <div class="nav-right">
+            <div class="game-code-display" id="topGameCode">-----</div>
+            <div id="playerCountDisplay">Players: 0/15</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Raja Rani Game</h1>
+            <p>Join with a secret code, pick cards to get hidden roles, and vote to find the Thirudan!</p>
+            
+            <div class="game-phase" id="gamePhase">Phase: Waiting for Players</div>
+        </div>
+        
+        <!-- Game Flow Steps -->
+        <div class="game-flow" id="gameFlow">
+            <div class="flow-step active" id="step1">
+                <div class="step-number">1</div>
+                <div>Join Game</div>
+            </div>
+            <div class="flow-step" id="step2">
+                <div class="step-number">2</div>
+                <div>Pick Cards</div>
+            </div>
+            <div class="flow-step" id="step3">
+                <div class="step-number">3</div>
+                <div>Find Thief</div>
+            </div>
+            <div class="flow-step" id="step4">
+                <div class="step-number">4</div>
+                <div>Continue Playing</div>
+            </div>
+        </div>
+        
+        <div class="game-section">
+            <div class="main-game-area">
+                <!-- Game Setup Area -->
+                <div id="setupArea">
+                    <h2 class="panel-title"><i class="fas fa-code"></i> Game Setup</h2>
+                    
+                    <div class="code-section glow">
+                        <p>Share this code with your friends to join the game:</p>
+                        <div class="code-display" id="gameCode">-----</div>
+                        <div class="code-actions">
+                            <button class="btn btn-primary" id="generateCodeBtn">
+                                <i class="fas fa-key"></i> Generate New Code
+                            </button>
+                            <button class="btn btn-secondary" id="joinGameBtn">
+                                <i class="fas fa-user-plus"></i> Join Game
+                            </button>
+                            <button class="btn btn-primary" id="copyCodeBtn">
+                                <i class="fas fa-copy"></i> Copy Code
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="status-message status-info" id="statusMessage">
+                        Waiting for players to join... (Need 4 players to start)
+                    </div>
+                    
+                    <h3 class="panel-title"><i class="fas fa-users"></i> Players (<span id="playerCount">0</span>/15)</h3>
+                    <div class="players-grid" id="playersList">
+                        <!-- Player cards will be added here -->
+                    </div>
+                    
+                    <!-- Start Game Button (Only for host when 4+ players) -->
+                    <div class="game-action-center" id="startGameArea">
+                        <h2 class="action-title">Ready to Start?</h2>
+                        <p class="action-description" id="startGameDescription">
+                            Waiting for more players to join... Need 4 players to start the game.
+                        </p>
+                        <div class="action-buttons">
+                            <button class="btn btn-success btn-large" id="startGameBtn" disabled>
+                                <i class="fas fa-play"></i> START GAME
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card Selection Phase -->
+                <div id="cardSelectionSection" class="hidden">
+                    <div class="game-action-center">
+                        <h2 class="action-title">Pick Your Role Card</h2>
+                        <p class="action-description">
+                            Tap a card below to reveal your hidden role and starting points! Each card can only be taken once.
+                        </p>
+                    </div>
+                    
+                    <div class="cards-grid" id="cardsGrid">
+                        <!-- Role cards will be added here -->
+                    </div>
+                    
+                    <!-- Continue Button (for host) -->
+                    <div class="game-action-center" id="continueAfterCards">
+                        <p class="action-description" id="cardsStatus">
+                            Waiting for players to select their cards...
+                        </p>
+                        <div class="action-buttons">
+                            <button class="btn btn-warning btn-large" id="continueToVotingBtn" disabled>
+                                <i class="fas fa-arrow-right"></i> CONTINUE TO FIND THIEF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Voting Phase -->
+                <div id="votingSection" class="hidden">
+                    <div class="game-action-center">
+                        <h2 class="action-title">Find the Thirudan!</h2>
+                        <p class="action-description" id="votingInstruction">
+                            Vote who you think is the Thirudan. Only Police's vote matters!
+                        </p>
+                    </div>
+                    
+                    <div class="players-grid" id="votingGrid">
+                        <!-- Voting player cards will be added here -->
+                    </div>
+                    
+                    <div class="game-action-center">
+                        <div class="action-buttons">
+                            <button class="btn btn-success" id="submitVoteBtn" disabled>
+                                <i class="fas fa-paper-plane"></i> Submit Vote
+                            </button>
+                            <button class="btn btn-danger" id="clearVoteBtn">
+                                <i class="fas fa-times"></i> Clear Vote
+                            </button>
+                            <button class="btn btn-warning" id="hostContinueAfterVote" disabled>
+                                <i class="fas fa-forward"></i> Show Results
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Next Round Phase -->
+                <div id="nextRoundSection" class="hidden">
+                    <div class="game-action-center">
+                        <h2 class="action-title">Round <span id="currentRound">1</span> Complete!</h2>
+                        <p class="action-description" id="roundResult">
+                            Waiting for results...
+                        </p>
+                        <div class="action-buttons">
+                            <button class="btn btn-success btn-large" id="nextRoundBtn">
+                                <i class="fas fa-forward"></i> NEXT ROUND
+                            </button>
+                            <button class="btn btn-danger btn-large" id="endGameBtn">
+                                <i class="fas fa-trophy"></i> END GAME
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="side-panel">
+                <h2 class="panel-title"><i class="fas fa-gamepad"></i> Live Scoreboard</h2>
+                
+                <div class="score-board">
+                    <h3 style="margin-bottom: 10px;">Round: <span id="displayRound">1</span></h3>
+                    <table class="score-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Player</th>
+                                <th>Points</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scoreTable">
+                            <!-- Scores will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="instructions" style="margin-top: 25px;">
+                    <h3><i class="fas fa-shield-alt"></i> Current Game Info</h3>
+                    <div id="currentGameInfo">
+                        <p><strong>Game Code:</strong> <span id="infoGameCode">-----</span></p>
+                        <p><strong>Players:</strong> <span id="infoPlayerCount">0</span>/15</p>
+                        <p><strong>Phase:</strong> <span id="infoGamePhase">Waiting</span></p>
+                        <p><strong>Host:</strong> <span id="infoHostName">-</span></p>
+                        <p><strong>Your Role:</strong> <span id="yourRoleDisplay">-</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Join Game Modal -->
+    <div class="modal" id="joinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Join Game</h2>
+                <button class="close-modal" id="closeJoinModal">&times;</button>
+            </div>
+            <form id="joinForm">
+                <div class="form-group">
+                    <label for="playerName">Your Name</label>
+                    <input type="text" id="playerName" class="form-control" placeholder="Enter your name" required maxlength="15">
+                </div>
+                <div class="form-group">
+                    <label for="joinCode">Game Code</label>
+                    <input type="text" id="joinCode" class="form-control" placeholder="Enter 5-6 character code" required maxlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> Join Game
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Scoreboard Modal -->
+    <div class="modal" id="scoreboardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-trophy"></i> Game Scoreboard</h2>
+                <button class="close-modal" id="closeScoreboardModal">&times;</button>
+            </div>
+            <div id="scoreboardContent">
+                <!-- Scoreboard will be added here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Instructions Modal -->
+    <div class="modal" id="instructionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-info-circle"></i> Game Instructions</h2>
+                <button class="close-modal" id="closeInstructionsModal">&times;</button>
+            </div>
+            <div class="instructions">
+                <h3>🎮 How to Play</h3>
+                <ol>
+                    <li><strong>Join Game:</strong> One person generates a code and shares it with friends</li>
+                    <li><strong>Start Game:</strong> When 4+ players join, HOST clicks "START GAME"</li>
+                    <li><strong>Pick Cards:</strong> Each player taps a card to get a hidden role</li>
+                    <li><strong>Find Thief:</strong> Vote who you think is the Thirudan (only Police vote counts!)</li>
+                    <li><strong>Next Round:</strong> Points update and host can continue with next round</li>
+                    <li><strong>End Game:</strong> Host can end game anytime, show final leaderboard!</li>
+                </ol>
+                
+                <h3>🎭 Roles & Points</h3>
+                <ul>
+                    <li><strong>Raja (King):</strong> 1000 starting points</li>
+                    <li><strong>Rani (Queen):</strong> 500 starting points</li>
+                    <li><strong>Thirudan (Thief):</strong> 0 starting points</li>
+                    <li><strong>Police:</strong> 100 starting points</li>
+                    <li><strong>Mandhiri:</strong> 900 starting points</li>
+                    <li><strong>Senapathi:</strong> 860 starting points</li>
+                    <li><strong>Thalapathi:</strong> 825 starting points</li>
+                    <li><strong>Amaichar:</strong> 780 starting points</li>
+                    <li><strong>Palkarar:</strong> 735 starting points</li>
+                    <li><strong>Bandhari:</strong> 700 starting points</li>
+                    <li><strong>Kavalar:</strong> 645 starting points</li>
+                    <li><strong>Otturar:</strong> 590 starting points</li>
+                    <li><strong>Dhapalkarar:</strong> 450 starting points</li>
+                    <li><strong>Dharmakartha:</strong> 240 starting points</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leaderboard Modal -->
+    <div class="modal" id="leaderboardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-trophy"></i> Final Leaderboard</h2>
+                <button class="close-modal" id="closeLeaderboardModal">&times;</button>
+            </div>
+            <div id="leaderboardContent">
+                <!-- Leaderboard will be added here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Role Reveal Modal -->
+    <div class="modal" id="roleRevealModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-secret"></i> Your Secret Role</h2>
+                <button class="close-modal" id="closeRoleModal">&times;</button>
+            </div>
+            <div style="text-align: center; padding: 20px;">
+                <div id="roleIcon" style="font-size: 4rem; margin-bottom: 20px;"></div>
+                <h3 id="roleName" style="font-size: 2rem; margin-bottom: 10px;"></h3>
+                <div id="rolePoints" style="font-size: 2.5rem; color: gold; font-weight: bold; margin-bottom: 20px;"></div>
+                <p id="roleDescription" style="opacity: 0.8;"></p>
+                <button class="btn btn-primary" style="margin-top: 20px;" id="closeRoleModalBtn">
+                    <i class="fas fa-check"></i> Got It!
+                </button>
+            </div>
+        </div>
+    </div>
+
+   <script>
+    // Game state
+    const gameState = {
+        code: null,
+        players: [],
+        cards: [],
+        currentPlayerId: null,
+        gamePhase: 'waiting', // waiting, cardSelection, voting, results, ended
+        votes: {},
+        round: 1,
+        votingComplete: false,
+        kavalarVote: null,
+        thirudanId: null,
+        policeId: null,
+        timestamp: Date.now()
+    };
+
+    // Role definitions with CORRECT points
+    const roleDefinitions = [
+        { name: "Raja", points: 1000, icon: "fas fa-crown", color: "#ffeb3b", description: "The King - Highest authority" },
+        { name: "Rani", points: 500, icon: "fas fa-gem", color: "#e91e63", description: "The Queen - Second in command" },
+        { name: "Thirudan", points: 0, icon: "fas fa-user-secret", color: "#4caf50", description: "The Thief - Can steal points" },
+        { name: "Police", points: 100, icon: "fas fa-shield-alt", color: "#2196f3", description: "The Police - Must catch the thief" },
+        { name: "Mandhiri", points: 900, icon: "fas fa-landmark", color: "#9c27b0", description: "The Minister - Advisor to the king" },
+        { name: "Senapathi", points: 860, icon: "fas fa-helmet-battle", color: "#ff9800", description: "The Commander - Leads the army" },
+        { name: "Thalapathi", points: 825, icon: "fas fa-sword", color: "#f44336", description: "The General - Military leader" },
+        { name: "Amaichar", points: 780, icon: "fas fa-book-reader", color: "#00bcd4", description: "The Advisor - Provides counsel" },
+        { name: "Palkarar", points: 735, icon: "fas fa-user-shield", color: "#8bc34a", description: "The Guard - Protects the kingdom" },
+        { name: "Bandhari", points: 700, icon: "fas fa-coins", color: "#ffc107", description: "The Treasurer - Manages wealth" },
+        { name: "Kavalar", points: 645, icon: "fas fa-fort-awesome", color: "#795548", description: "The Protector - Guards the fort" },
+        { name: "Otturar", points: 590, icon: "fas fa-horse-head", color: "#607d8b", description: "The Messenger - Delivers messages" },
+        { name: "Dhapalkarar", points: 450, icon: "fas fa-door-closed", color: "#3f51b5", description: "The Gatekeeper - Controls entry" },
+        { name: "Dharmakartha", points: 240, icon: "fas fa-balance-scale", color: "#009688", description: "The Judge - Maintains justice" }
+    ];
+
+    // Shuffle function for random role assignment
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // DOM Elements
+    const gameCodeEl = document.getElementById('gameCode');
+    const topGameCodeEl = document.getElementById('topGameCode');
+    const gamePhaseEl = document.getElementById('gamePhase');
+    const generateCodeBtn = document.getElementById('generateCodeBtn');
+    const joinGameBtn = document.getElementById('joinGameBtn');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const playerCountEl = document.getElementById('playerCount');
+    const playerCountDisplay = document.getElementById('playerCountDisplay');
+    const playersListEl = document.getElementById('playersList');
+    const statusMessageEl = document.getElementById('statusMessage');
+    const setupArea = document.getElementById('setupArea');
+    const cardSelectionSection = document.getElementById('cardSelectionSection');
+    const votingSection = document.getElementById('votingSection');
+    const nextRoundSection = document.getElementById('nextRoundSection');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const votingGrid = document.getElementById('votingGrid');
+    const votingInstruction = document.getElementById('votingInstruction');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const startGameDescription = document.getElementById('startGameDescription');
+    const startGameArea = document.getElementById('startGameArea');
+    const continueToVotingBtn = document.getElementById('continueToVotingBtn');
+    const cardsStatus = document.getElementById('cardsStatus');
+    const continueAfterCards = document.getElementById('continueAfterCards');
+    const submitVoteBtn = document.getElementById('submitVoteBtn');
+    const clearVoteBtn = document.getElementById('clearVoteBtn');
+    const hostContinueAfterVote = document.getElementById('hostContinueAfterVote');
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+    const endGameBtn = document.getElementById('endGameBtn');
+    const roundResult = document.getElementById('roundResult');
+    const currentRoundEl = document.getElementById('currentRound');
+    const displayRoundEl = document.getElementById('displayRound');
+    const scoreTableEl = document.getElementById('scoreTable');
+    const showScoreboardBtn = document.getElementById('showScoreboardBtn');
+    const showInstructionsBtn = document.getElementById('showInstructionsBtn');
+    const yourRoleDisplay = document.getElementById('yourRoleDisplay');
+    
+    // Game flow steps
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const step4 = document.getElementById('step4');
+    
+    // Info display
+    const infoGameCode = document.getElementById('infoGameCode');
+    const infoPlayerCount = document.getElementById('infoPlayerCount');
+    const infoGamePhase = document.getElementById('infoGamePhase');
+    const infoHostName = document.getElementById('infoHostName');
+
+    // Modal elements
+    const joinModal = document.getElementById('joinModal');
+    const scoreboardModal = document.getElementById('scoreboardModal');
+    const instructionsModal = document.getElementById('instructionsModal');
+    const leaderboardModal = document.getElementById('leaderboardModal');
+    const roleRevealModal = document.getElementById('roleRevealModal');
+    const closeJoinModal = document.getElementById('closeJoinModal');
+    const closeScoreboardModal = document.getElementById('closeScoreboardModal');
+    const closeInstructionsModal = document.getElementById('closeInstructionsModal');
+    const closeLeaderboardModal = document.getElementById('closeLeaderboardModal');
+    const closeRoleModal = document.getElementById('closeRoleModal');
+    const closeRoleModalBtn = document.getElementById('closeRoleModalBtn');
+    const joinForm = document.getElementById('joinForm');
+    const playerNameInput = document.getElementById('playerName');
+    const joinCodeInput = document.getElementById('joinCode');
+    const scoreboardContent = document.getElementById('scoreboardContent');
+    const leaderboardContent = document.getElementById('leaderboardContent');
+    const roleIconEl = document.getElementById('roleIcon');
+    const roleNameEl = document.getElementById('roleName');
+    const rolePointsEl = document.getElementById('rolePoints');
+    const roleDescriptionEl = document.getElementById('roleDescription');
+
+    // Simulated WebSocket
+    class GameSync {
+        constructor() {
+            this.updateInterval = null;
+        }
+        
+        start() {
+            this.updateInterval = setInterval(() => {
+                this.checkForUpdates();
+            }, 1000);
+            
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'rajaRaniGameState' || e.key === 'rajaRaniGameCode') {
+                    this.checkForUpdates();
+                }
+            });
+        }
+        
+        stop() {
+            if (this.updateInterval) {
+                clearInterval(this.updateInterval);
+            }
+        }
+        
+        checkForUpdates() {
+            const savedState = localStorage.getItem('rajaRaniGameState');
+            const savedCode = localStorage.getItem('rajaRaniGameCode');
+            
+            if (savedState && savedCode === gameState.code) {
+                try {
+                    const parsedState = JSON.parse(savedState);
+                    
+                    if (parsedState.timestamp > gameState.timestamp) {
+                        Object.assign(gameState, parsedState);
+                        updateUI();
+                    }
+                } catch (e) {
+                    console.error('Error parsing saved state:', e);
+                }
+            }
+        }
+        
+        broadcastUpdate() {
+            gameState.timestamp = Date.now();
+            localStorage.setItem('rajaRaniGameState', JSON.stringify(gameState));
+            localStorage.setItem('rajaRaniGameCode', gameState.code);
+            
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'rajaRaniGameState',
+                newValue: JSON.stringify(gameState)
+            }));
+        }
+    }
+
+    const gameSync = new GameSync();
+
+    // Initialize the game
+    function initGame() {
+        playerNameInput.value = `Player${Math.floor(Math.random() * 100) + 1}`;
+        
+        const savedCode = localStorage.getItem('rajaRaniGameCode');
+        const savedState = localStorage.getItem('rajaRaniGameState');
+        
+        if (savedCode && savedState) {
+            try {
+                const parsedState = JSON.parse(savedState);
+                
+                if (parsedState.timestamp && Date.now() - parsedState.timestamp < 3600000) {
+                    gameState.code = savedCode;
+                    Object.assign(gameState, parsedState);
+                    
+                    const playerId = localStorage.getItem('playerId');
+                    if (playerId && gameState.players.find(p => p.id === playerId)) {
+                        gameState.currentPlayerId = playerId;
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading saved game:', e);
+                generateGameCode();
+            }
+        } else {
+            generateGameCode();
+        }
+        
+        updateUI();
+        gameSync.start();
+        
+        // Check for auto-join
+        const autoJoinCode = localStorage.getItem('autoJoinCode');
+        const autoJoinName = localStorage.getItem('autoJoinName');
+        if (autoJoinCode && autoJoinName && !gameState.currentPlayerId) {
+            joinCodeInput.value = autoJoinCode;
+            playerNameInput.value = autoJoinName;
+            setTimeout(() => {
+                joinGame(autoJoinName, autoJoinCode);
+            }, 500);
+        }
+    }
+
+    // Generate a 5-6 character game code
+    function generateGameCode() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const length = Math.floor(Math.random() * 2) + 5;
+        let code = '';
+        
+        for (let i = 0; i < length; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        
+        gameState.code = code;
+        gameState.players = [];
+        gameState.cards = [];
+        gameState.currentPlayerId = null;
+        gameState.gamePhase = 'waiting';
+        gameState.votes = {};
+        gameState.round = 1;
+        gameState.votingComplete = false;
+        gameState.kavalarVote = null;
+        gameState.thirudanId = null;
+        gameState.policeId = null;
+        gameState.timestamp = Date.now();
+        
+        localStorage.removeItem('playerId');
+        
+        updateUI();
+        saveGameState();
+        
+        gameCodeEl.classList.add('pulse');
+        setTimeout(() => gameCodeEl.classList.remove('pulse'), 1000);
+        
+        alert(`🎮 New game created!\n\nGame Code: ${code}\n\nShare this code with your friends to join!`);
+        
+        return code;
+    }
+
+    // Update the UI based on game state
+    function updateUI() {
+        // Update game code displays
+        gameCodeEl.textContent = gameState.code || '-----';
+        topGameCodeEl.textContent = gameState.code || '-----';
+        infoGameCode.textContent = gameState.code || '-----';
+        
+        // Update player counts
+        playerCountEl.textContent = gameState.players.length;
+        playerCountDisplay.textContent = `Players: ${gameState.players.length}/15`;
+        infoPlayerCount.textContent = `${gameState.players.length}/15`;
+        
+        // Update game phase
+        updateGamePhase();
+        
+        // Update game flow steps
+        updateGameFlowSteps();
+        
+        // Render player list
+        renderPlayerList();
+        
+        // Render cards if in card selection phase
+        if (gameState.gamePhase === 'cardSelection') {
+            renderCards();
+        }
+        
+        // Render voting if in voting phase
+        if (gameState.gamePhase === 'voting') {
+            renderVoting();
+        }
+        
+        // Render scoreboard
+        renderScoreboard();
+        
+        // Update button states
+        updateButtonStates();
+        
+        // Update status message
+        updateStatusMessage();
+        
+        // Update game info
+        updateGameInfo();
+        
+        // Update current player's role display
+        updateYourRole();
+    }
+
+    // Update current player's role display
+    function updateYourRole() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (currentPlayer && currentPlayer.role) {
+            yourRoleDisplay.textContent = currentPlayer.role;
+            yourRoleDisplay.className = `role-${currentPlayer.role.toLowerCase()}`;
+        } else {
+            yourRoleDisplay.textContent = '-';
+            yourRoleDisplay.className = '';
+        }
+    }
+
+    // Update game phase display
+    function updateGamePhase() {
+        let phaseText = '';
+        let phaseColor = '';
+        
+        switch (gameState.gamePhase) {
+            case 'waiting':
+                phaseText = 'Waiting for Players';
+                phaseColor = '#FF9800';
+                setupArea.style.display = 'block';
+                cardSelectionSection.classList.add('hidden');
+                votingSection.classList.add('hidden');
+                nextRoundSection.classList.add('hidden');
+                break;
+            case 'cardSelection':
+                phaseText = 'Card Selection Phase';
+                phaseColor = '#2196F3';
+                setupArea.style.display = 'none';
+                cardSelectionSection.classList.remove('hidden');
+                votingSection.classList.add('hidden');
+                nextRoundSection.classList.add('hidden');
+                break;
+            case 'voting':
+                phaseText = `Voting Round ${gameState.round}`;
+                phaseColor = '#9C27B0';
+                setupArea.style.display = 'none';
+                cardSelectionSection.classList.add('hidden');
+                votingSection.classList.remove('hidden');
+                nextRoundSection.classList.add('hidden');
+                break;
+            case 'results':
+                phaseText = `Round ${gameState.round} Results`;
+                phaseColor = '#4CAF50';
+                setupArea.style.display = 'none';
+                cardSelectionSection.classList.add('hidden');
+                votingSection.classList.add('hidden');
+                nextRoundSection.classList.remove('hidden');
+                break;
+            case 'ended':
+                phaseText = 'Game Ended - Leaderboard';
+                phaseColor = '#FF5722';
+                setupArea.style.display = 'none';
+                cardSelectionSection.classList.add('hidden');
+                votingSection.classList.add('hidden');
+                nextRoundSection.classList.add('hidden');
+                break;
+        }
+        
+        gamePhaseEl.textContent = `Phase: ${phaseText}`;
+        gamePhaseEl.style.borderColor = phaseColor;
+        infoGamePhase.textContent = phaseText;
+    }
+
+    // Update game flow steps
+    function updateGameFlowSteps() {
+        // Reset all steps
+        [step1, step2, step3, step4].forEach(step => {
+            step.classList.remove('active', 'completed');
+        });
+        
+        // Mark completed and active steps based on game phase
+        step1.classList.add('completed');
+        
+        switch (gameState.gamePhase) {
+            case 'waiting':
+                step1.classList.add('active');
+                break;
+            case 'cardSelection':
+                step2.classList.add('active');
+                break;
+            case 'voting':
+                step3.classList.add('active');
+                step2.classList.add('completed');
+                break;
+            case 'results':
+                step4.classList.add('active');
+                step2.classList.add('completed');
+                step3.classList.add('completed');
+                break;
+            case 'ended':
+                step4.classList.add('active');
+                [step2, step3].forEach(s => s.classList.add('completed'));
+                break;
+        }
+    }
+
+    // Update game info
+    function updateGameInfo() {
+        // Update host name
+        const hostPlayer = gameState.players.find(p => p.isHost);
+        if (hostPlayer) {
+            infoHostName.textContent = `${hostPlayer.name} 👑`;
+        } else {
+            infoHostName.textContent = '-';
+        }
+        
+        // Update round display
+        displayRoundEl.textContent = gameState.round;
+        currentRoundEl.textContent = gameState.round;
+    }
+
+    // Render the player list
+    function renderPlayerList() {
+        playersListEl.innerHTML = '';
+        
+        const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
+        
+        sortedPlayers.forEach((player, index) => {
+            const playerCard = document.createElement('div');
+            playerCard.className = 'player-card';
+            playerCard.dataset.playerId = player.id;
+            
+            if (index === 0) {
+                playerCard.classList.add('rank-1');
+            }
+            
+            let roleIcon = 'fas fa-user';
+            let roleColor = '#666';
+            let roleName = 'Hidden';
+            
+            if (player.role) {
+                const roleDef = roleDefinitions.find(r => r.name === player.role);
+                if (roleDef) {
+                    roleIcon = roleDef.icon;
+                    roleColor = roleDef.color;
+                    roleName = player.role;
+                }
+            }
+            
+            // Add crown for host
+            const hostBadge = player.isHost ? '<div style="position: absolute; top: 5px; right: 5px; color: gold;"><i class="fas fa-crown"></i></div>' : '';
+            
+            playerCard.innerHTML = `
+                ${hostBadge}
+                <div class="player-avatar" style="border-color: ${roleColor}">
+                    <i class="${roleIcon}"></i>
+                </div>
+                <div class="player-name">${player.name}</div>
+                <div class="player-points">${player.points}</div>
+                <div class="player-role">${roleName}</div>
+            `;
+            
+            playersListEl.appendChild(playerCard);
+        });
+        
+        // Add placeholder cards
+        if (gameState.players.length < 15) {
+            for (let i = gameState.players.length; i < 15; i++) {
+                const placeholderCard = document.createElement('div');
+                placeholderCard.className = 'player-card';
+                placeholderCard.style.opacity = '0.5';
+                placeholderCard.innerHTML = `
+                    <div class="player-avatar" style="border-color: #444;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="player-name">Waiting...</div>
+                    <div class="player-points">-</div>
+                    <div class="player-role">---</div>
+                `;
+                playersListEl.appendChild(placeholderCard);
+            }
+        }
+    }
+
+    // Render role cards - FIXED: Show "Already Taken" for taken cards
+    function renderCards() {
+        cardsGrid.innerHTML = '';
+        
+        // Create shuffled roles for this round
+        const availableRoles = [...roleDefinitions];
+        shuffleArray(availableRoles);
+        
+        for (let i = 0; i < gameState.players.length; i++) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.dataset.cardIndex = i;
+            
+            const cardData = gameState.cards[i];
+            const isTaken = cardData && cardData.playerId;
+            const isCurrentPlayer = isTaken && cardData.playerId === gameState.currentPlayerId;
+            const isLocked = isTaken && !isCurrentPlayer;
+            
+            if (isLocked) {
+                card.classList.add('locked');
+            }
+            
+            if (isCurrentPlayer || (isTaken && gameState.gamePhase !== 'cardSelection')) {
+                card.classList.add('flipped');
+            }
+            
+            const cardInner = document.createElement('div');
+            cardInner.className = 'card-inner';
+            
+            const cardBack = document.createElement('div');
+            cardBack.className = 'card-back';
+            cardBack.innerHTML = `
+                <i class="fas fa-question"></i>
+                <div>Tap to reveal</div>
+            `;
+            
+            const cardFront = document.createElement('div');
+            cardFront.className = 'card-front';
+            
+            if (isCurrentPlayer || (isTaken && gameState.gamePhase !== 'cardSelection')) {
+                // Show card details to owner or after selection phase
+                const roleDef = roleDefinitions.find(r => r.name === cardData.role);
+                
+                cardFront.innerHTML = `
+                    <i class="${roleDef.icon}" style="color: ${roleDef.color};"></i>
+                    <div class="card-role">${cardData.role}</div>
+                    <div class="card-points">${cardData.points}</div>
+                    <div class="card-player">${gameState.players.find(p => p.id === cardData.playerId)?.name || 'You'}</div>
+                `;
+            } else if (isLocked) {
+                // Show "Already Taken" to other players
+                cardFront.innerHTML = `
+                    <i class="fas fa-lock"></i>
+                    <div class="card-role">Already Taken</div>
+                    <div class="card-player">By another player</div>
+                `;
+            } else {
+                // Show mystery card
+                cardFront.innerHTML = `
+                    <i class="fas fa-user-secret"></i>
+                    <div class="card-role">Mystery Role</div>
+                    <div class="card-points">???</div>
+                    <div class="card-player">Tap to claim</div>
+                `;
+            }
+            
+            cardInner.appendChild(cardBack);
+            cardInner.appendChild(cardFront);
+            card.appendChild(cardInner);
+            
+            if (!isLocked && !isCurrentPlayer && gameState.gamePhase === 'cardSelection') {
+                card.addEventListener('click', () => selectCard(i));
+            }
+            
+            cardsGrid.appendChild(card);
+        }
+    }
+
+    // Render voting interface
+    function renderVoting() {
+        votingGrid.innerHTML = '';
+        
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (currentPlayer && currentPlayer.role === 'Police') {
+            votingInstruction.textContent = "🔍 You are the Police! Your vote decides if the Thirudan is caught.";
+        } else {
+            votingInstruction.textContent = "🎭 Vote who you think is the Thirudan (Thief). Only Police's vote matters!";
+        }
+        
+        const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
+        
+        sortedPlayers.forEach((player) => {
+            if (player.id === gameState.currentPlayerId) return; // Don't show self for voting
+            
+            const playerCard = document.createElement('div');
+            playerCard.className = 'player-card';
+            playerCard.dataset.playerId = player.id;
+            
+            if (gameState.votes[gameState.currentPlayerId] === player.id) {
+                playerCard.classList.add('voted');
+            }
+            
+            let roleIcon = 'fas fa-user';
+            let roleColor = '#666';
+            
+            // Show role to everyone during voting (like ludoking.com)
+            if (player.role) {
+                const roleDef = roleDefinitions.find(r => r.name === player.role);
+                if (roleDef) {
+                    roleIcon = roleDef.icon;
+                    roleColor = roleDef.color;
+                }
+            }
+            
+            playerCard.innerHTML = `
+                <div class="player-avatar" style="border-color: ${roleColor}">
+                    <i class="${roleIcon}"></i>
+                </div>
+                <div class="player-name">${player.name}</div>
+                <div class="player-points">${player.points}</div>
+                <div class="player-role">${player.role || '?'}</div>
+            `;
+            
+            playerCard.addEventListener('click', () => selectVote(player.id));
+            
+            votingGrid.appendChild(playerCard);
+        });
+        
+        submitVoteBtn.disabled = !gameState.votes[gameState.currentPlayerId];
+    }
+
+    // Render scoreboard - FIXED: Show scores LIVE during game
+    function renderScoreboard() {
+        scoreTableEl.innerHTML = '';
+        
+        const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
+        
+        if (sortedPlayers.length === 0) {
+            scoreTableEl.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 20px;">
+                        No players yet. Join the game!
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        sortedPlayers.forEach((player, index) => {
+            const row = document.createElement('tr');
+            
+            let rankClass = '';
+            if (index === 0) rankClass = 'rank-1';
+            
+            const roleDef = player.role ? roleDefinitions.find(r => r.name === player.role) : null;
+            const roleColor = roleDef ? roleDef.color : '#666';
+            
+            row.innerHTML = `
+                <td class="${rankClass}">${index + 1}</td>
+                <td>${player.name} ${player.isHost ? '👑' : ''}</td>
+                <td class="${rankClass}" style="color: gold; font-weight: bold;">${player.points}</td>
+                <td style="color: ${roleColor};">${player.role || '-'}</td>
+            `;
+            
+            scoreTableEl.appendChild(row);
+        });
+    }
+
+    // Update button states
+    function updateButtonStates() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        const isHostNow = currentPlayer && currentPlayer.isHost === true;
+        
+        // Start Game button
+        if (gameState.players.length >= 4 && isHostNow && gameState.gamePhase === 'waiting') {
+            startGameBtn.disabled = false;
+            startGameBtn.style.opacity = '1';
+            startGameBtn.style.cursor = 'pointer';
+            startGameBtn.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
+            startGameBtn.style.color = 'white';
+            startGameBtn.style.border = '3px solid #4CAF50';
+            startGameBtn.style.boxShadow = '0 0 20px rgba(76, 175, 80, 0.7)';
+            
+            startGameDescription.textContent = `✅ READY! ${gameState.players.length} players joined. You are the HOST. Click START GAME!`;
+            startGameDescription.style.color = '#4CAF50';
+            startGameDescription.style.fontWeight = 'bold';
+        } else {
+            startGameBtn.disabled = true;
+            startGameBtn.style.opacity = '0.5';
+            startGameBtn.style.cursor = 'not-allowed';
+            startGameBtn.style.background = '';
+            startGameBtn.style.border = '';
+            startGameBtn.style.boxShadow = '';
+            
+            if (gameState.players.length < 4) {
+                startGameDescription.textContent = `❌ Need ${4 - gameState.players.length} more players to start. (${gameState.players.length}/4)`;
+                startGameDescription.style.color = '#FF9800';
+            } else if (!isHostNow) {
+                const hostPlayer = gameState.players.find(p => p.isHost);
+                const hostName = hostPlayer ? hostPlayer.name : 'Host';
+                startGameDescription.textContent = `⏳ Waiting for HOST (${hostName} 👑) to start the game...`;
+                startGameDescription.style.color = '#2196F3';
+            } else if (gameState.gamePhase !== 'waiting') {
+                startGameDescription.textContent = `🎮 Game is already in progress (${gameState.gamePhase})...`;
+                startGameDescription.style.color = '#9C27B0';
+            }
+        }
+        
+        // Continue to Voting button
+        const allCardsSelected = gameState.cards.filter(c => c && c.playerId).length >= gameState.players.length;
+        continueToVotingBtn.disabled = !isHostNow || !allCardsSelected;
+        
+        if (allCardsSelected) {
+            cardsStatus.textContent = '✅ All players have selected cards! Host can continue.';
+            cardsStatus.style.color = '#4CAF50';
+        } else {
+            const selected = gameState.cards.filter(c => c && c.playerId).length;
+            cardsStatus.textContent = `${selected}/${gameState.players.length} players have selected cards.`;
+            cardsStatus.style.color = '#FF9800';
+        }
+        
+        // Host continue after vote button
+        const allVoted = Object.keys(gameState.votes).length >= gameState.players.length;
+        hostContinueAfterVote.disabled = !isHostNow || !allVoted;
+        
+        // Submit vote button
+        submitVoteBtn.disabled = !gameState.votes[gameState.currentPlayerId];
+    }
+
+    // Update status message
+    function updateStatusMessage() {
+        let message = '';
+        let type = 'info';
+        
+        switch (gameState.gamePhase) {
+            case 'waiting':
+                if (gameState.players.length < 4) {
+                    message = `Waiting for ${4 - gameState.players.length} more players to join... (${gameState.players.length}/4)`;
+                } else {
+                    const hostPlayer = gameState.players.find(p => p.isHost);
+                    if (hostPlayer) {
+                        message = `${gameState.players.length} players ready! HOST (${hostPlayer.name}) can start the game.`;
+                        type = 'success';
+                    } else {
+                        message = `${gameState.players.length} players ready!`;
+                    }
+                }
+                break;
+            case 'cardSelection':
+                const cardsTaken = gameState.cards.filter(c => c && c.playerId).length;
+                if (cardsTaken < gameState.players.length) {
+                    message = `${cardsTaken}/${gameState.players.length} players have selected cards.`;
+                } else {
+                    message = 'All players have selected cards!';
+                    type = 'success';
+                }
+                break;
+            case 'voting':
+                const votesCount = Object.keys(gameState.votes).length;
+                if (votesCount < gameState.players.length) {
+                    message = `${votesCount}/${gameState.players.length} players have voted.`;
+                } else {
+                    message = 'All players have voted!';
+                    type = 'success';
+                }
+                break;
+            case 'results':
+                message = `Round ${gameState.round} completed.`;
+                type = 'warning';
+                break;
+            case 'ended':
+                message = 'Game has ended. Check the leaderboard for results!';
+                type = 'success';
+                break;
+        }
+        
+        statusMessageEl.textContent = message;
+        statusMessageEl.className = `status-message status-${type}`;
+    }
+
+    // Select a card - FIXED: Proper role assignment
+    function selectCard(cardIndex) {
+        const existingCardIndex = gameState.cards.findIndex(c => c && c.playerId === gameState.currentPlayerId);
+        if (existingCardIndex !== -1) {
+            alert('You have already selected a card!');
+            return;
+        }
+        
+        if (gameState.cards[cardIndex] && gameState.cards[cardIndex].playerId) {
+            alert('This card has already been taken by another player!');
+            return;
+        }
+        
+        // Count how many cards have been taken
+        const takenCards = gameState.cards.filter(c => c && c.playerId).length;
+        
+        // Get shuffled roles
+        const availableRoles = [...roleDefinitions];
+        shuffleArray(availableRoles);
+        
+        // Assign a role from shuffled list based on taken cards count
+        let assignedRole = null;
+        
+        if (takenCards < availableRoles.length) {
+            assignedRole = availableRoles[takenCards];
+        } else {
+            // If we run out of unique roles, assign a random one
+            assignedRole = availableRoles[Math.floor(Math.random() * availableRoles.length)];
+        }
+        
+        const role = assignedRole.name;
+        const points = assignedRole.points;
+        
+        // Track special roles
+        if (role === "Thirudan") {
+            gameState.thirudanId = gameState.currentPlayerId;
+        } else if (role === "Police") {
+            gameState.policeId = gameState.currentPlayerId;
+        }
+        
+        // Update card
+        gameState.cards[cardIndex] = {
+            role,
+            points,
+            playerId: gameState.currentPlayerId
+        };
+        
+        // Update player
+        const playerIndex = gameState.players.findIndex(p => p.id === gameState.currentPlayerId);
+        if (playerIndex !== -1) {
+            gameState.players[playerIndex].role = role;
+            gameState.players[playerIndex].points = points;
+        }
+        
+        showRoleReveal(role, points);
+        saveGameState();
+        updateUI();
+    }
+
+    // Show role reveal modal
+    function showRoleReveal(role, points) {
+        const roleDef = roleDefinitions.find(r => r.name === role);
+        
+        roleIconEl.className = roleDef.icon;
+        roleIconEl.style.color = roleDef.color;
+        roleNameEl.textContent = role;
+        rolePointsEl.textContent = `${points} points`;
+        roleDescriptionEl.textContent = roleDef.description;
+        
+        roleRevealModal.style.display = 'flex';
+    }
+
+    // Select a vote
+    function selectVote(playerId) {
+        if (playerId === gameState.currentPlayerId) {
+            alert("You cannot vote for yourself!");
+            return;
+        }
+        
+        gameState.votes[gameState.currentPlayerId] = playerId;
+        saveGameState();
+        updateUI();
+    }
+
+    // Start the game
+    function startGame() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (!currentPlayer || !currentPlayer.isHost) {
+            alert('Only the HOST can start the game!');
+            return;
+        }
+        
+        if (gameState.players.length < 4) {
+            alert(`Need at least 4 players to start! Currently have ${gameState.players.length} players.`);
+            return;
+        }
+        
+        if (gameState.gamePhase !== 'waiting') {
+            alert('Game has already started!');
+            return;
+        }
+        
+        gameState.gamePhase = 'cardSelection';
+        gameState.cards = new Array(gameState.players.length).fill(null);
+        
+        saveGameState();
+        updateUI();
+        
+        alert('🎮 Game started! Each player should now tap a card to get their hidden role.');
+    }
+
+    // Continue to voting
+    function continueToVoting() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (!currentPlayer || !currentPlayer.isHost) {
+            alert('Only the HOST can continue to voting!');
+            return;
+        }
+        
+        const cardsSelected = gameState.cards.filter(c => c && c.playerId).length;
+        if (cardsSelected < gameState.players.length) {
+            alert(`Not all players have selected cards yet! ${cardsSelected}/${gameState.players.length} cards taken.`);
+            return;
+        }
+        
+        gameState.gamePhase = 'voting';
+        gameState.votes = {};
+        gameState.votingComplete = false;
+        gameState.kavalarVote = null;
+        
+        saveGameState();
+        updateUI();
+        
+        alert(`🔍 Voting Round ${gameState.round} started! Vote who you think is the Thirudan.`);
+    }
+
+    // Submit vote
+    function submitVote() {
+        const votedPlayerId = gameState.votes[gameState.currentPlayerId];
+        
+        if (!votedPlayerId) {
+            alert('Please select a player to vote for!');
+            return;
+        }
+        
+        if (gameState.currentPlayerId === gameState.policeId) {
+            gameState.kavalarVote = votedPlayerId;
+        }
+        
+        saveGameState();
+        updateUI();
+        
+        alert('✅ Your vote has been submitted!');
+    }
+
+    // Clear vote
+    function clearVote() {
+        delete gameState.votes[gameState.currentPlayerId];
+        
+        if (gameState.currentPlayerId === gameState.policeId) {
+            gameState.kavalarVote = null;
+        }
+        
+        saveGameState();
+        updateUI();
+    }
+
+    // Show voting results
+    function showVotingResults() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (!currentPlayer || !currentPlayer.isHost) {
+            alert('Only the HOST can show results!');
+            return;
+        }
+        
+        gameState.gamePhase = 'results';
+        
+        // Check if Police correctly identified Thirudan
+        const policeCorrect = gameState.kavalarVote === gameState.thirudanId;
+        
+        // Update points
+        gameState.players.forEach(player => {
+            if (player.id === gameState.policeId) {
+                player.points += policeCorrect ? 100 : 0;
+            } else if (player.id === gameState.thirudanId) {
+                player.points += policeCorrect ? 0 : 100;
+            }
+        });
+        
+        // Update round result message
+        const thirudanPlayer = gameState.players.find(p => p.id === gameState.thirudanId);
+        const thirudanName = thirudanPlayer ? thirudanPlayer.name : 'Thirudan';
+        
+        if (policeCorrect) {
+            roundResult.textContent = `✅ The Police correctly identified ${thirudanName} as the Thirudan! Police gains 100 points.`;
+        } else {
+            roundResult.textContent = `❌ The Police failed to identify ${thirudanName} as the Thirudan! Thirudan gains 100 points.`;
+        }
+        
+        saveGameState();
+        updateUI();
+    }
+
+    // Next round
+    function nextRound() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (!currentPlayer || !currentPlayer.isHost) {
+            alert('Only the HOST can start next round!');
+            return;
+        }
+        
+        gameState.round++;
+        
+        // Reset for next round - KEEP ROLES but reset votes
+        gameState.votes = {};
+        gameState.kavalarVote = null;
+        gameState.gamePhase = 'voting';
+        
+        saveGameState();
+        updateUI();
+        
+        alert(`🔄 Round ${gameState.round} started! Vote who you think is the Thirudan.`);
+    }
+
+    // End game
+    function endGame() {
+        const currentPlayer = gameState.players.find(p => p.id === gameState.currentPlayerId);
+        if (!currentPlayer || !currentPlayer.isHost) {
+            alert('Only the HOST can end the game!');
+            return;
+        }
+        
+        gameState.gamePhase = 'ended';
+        saveGameState();
+        updateUI();
+        showLeaderboard();
+    }
+
+    // Show leaderboard
+    function showLeaderboard() {
+        leaderboardContent.innerHTML = '';
+        
+        const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
+        
+        if (sortedPlayers.length === 0) {
+            leaderboardContent.innerHTML = '<p style="text-align: center; padding: 20px;">No players in the game!</p>';
+            leaderboardModal.style.display = 'flex';
+            return;
+        }
+        
+        sortedPlayers.forEach((player, index) => {
+            const leaderboardPlayer = document.createElement('div');
+            leaderboardPlayer.className = 'leaderboard-player';
+            
+            if (index === 0) {
+                leaderboardPlayer.style.background = 'rgba(255, 215, 0, 0.2)';
+                leaderboardPlayer.style.border = '2px solid gold';
+            } else if (index === 1) {
+                leaderboardPlayer.style.background = 'rgba(192, 192, 192, 0.2)';
+                leaderboardPlayer.style.border = '2px solid silver';
+            } else if (index === 2) {
+                leaderboardPlayer.style.background = 'rgba(205, 127, 50, 0.2)';
+                leaderboardPlayer.style.border = '2px solid #CD7F32';
+            }
+            
+            const roleDef = roleDefinitions.find(r => r.name === player.role);
+            const roleIcon = roleDef ? roleDef.icon : 'fas fa-user';
+            const roleColor = roleDef ? roleDef.color : '#666';
+            
+            const hostBadge = player.isHost ? ' 👑' : '';
+            
+            leaderboardPlayer.innerHTML = `
+                <div class="leaderboard-rank">${index + 1}</div>
+                <div style="margin-right: 15px;">
+                    <i class="${roleIcon}" style="font-size: 2rem; color: ${roleColor};"></i>
+                </div>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">${player.name}${hostBadge}</div>
+                    <div class="leaderboard-role">${player.role}</div>
+                </div>
+                <div class="leaderboard-points">${player.points}</div>
+            `;
+            
+            leaderboardContent.appendChild(leaderboardPlayer);
+        });
+        
+        leaderboardModal.style.display = 'flex';
+    }
+
+    // Show scoreboard
+    function showScoreboard() {
+        scoreboardContent.innerHTML = '';
+        
+        const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
+        
+        if (sortedPlayers.length === 0) {
+            scoreboardContent.innerHTML = '<p style="text-align: center; padding: 20px;">No players yet!</p>';
+        } else {
+            sortedPlayers.forEach((player, index) => {
+                const scoreboardPlayer = document.createElement('div');
+                scoreboardPlayer.className = 'leaderboard-player';
+                
+                if (index === 0) {
+                    scoreboardPlayer.style.background = 'rgba(255, 215, 0, 0.1)';
+                }
+                
+                const roleDef = roleDefinitions.find(r => r.name === player.role);
+                const roleIcon = roleDef ? roleDef.icon : 'fas fa-user';
+                const roleColor = roleDef ? roleDef.color : '#666';
+                
+                const hostBadge = player.isHost ? ' 👑' : '';
+                
+                scoreboardPlayer.innerHTML = `
+                    <div class="leaderboard-rank">${index + 1}</div>
+                    <div style="margin-right: 15px;">
+                        <i class="${roleIcon}" style="font-size: 2rem; color: ${roleColor};"></i>
+                    </div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">${player.name}${hostBadge}</div>
+                        <div class="leaderboard-role">${player.role || 'Unknown'}</div>
+                    </div>
+                    <div class="leaderboard-points">${player.points}</div>
+                `;
+                
+                scoreboardContent.appendChild(scoreboardPlayer);
+            });
+        }
+        
+        scoreboardModal.style.display = 'flex';
+    }
+
+    // Join a game
+    function joinGame(name, code) {
+        if (!name.trim()) {
+            alert('Please enter your name!');
+            return false;
+        }
+        
+        if (!code || code.length < 5 || code.length > 6) {
+            alert('Please enter a valid 5-6 character game code!');
+            return false;
+        }
+        
+        if (code.toUpperCase() !== gameState.code) {
+            alert('Invalid game code! Please check the code and try again.');
+            return false;
+        }
+        
+        const existingPlayer = gameState.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (existingPlayer) {
+            gameState.currentPlayerId = existingPlayer.id;
+            localStorage.setItem('playerId', existingPlayer.id);
+            
+            alert(`Welcome back, ${name}!`);
+        } else {
+            if (gameState.players.length >= 15) {
+                alert('Game is full! Maximum 15 players allowed.');
+                return false;
+            }
+            
+            const playerId = 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const player = {
+                id: playerId,
+                name: name.trim(),
+                role: null,
+                points: 0,
+                color: getRandomColor(),
+                isHost: gameState.players.length === 0 // FIRST PLAYER IS HOST
+            };
+            
+            gameState.players.push(player);
+            gameState.currentPlayerId = playerId;
+            
+            localStorage.setItem('playerId', playerId);
+            localStorage.setItem('autoJoinCode', code);
+            localStorage.setItem('autoJoinName', name.trim());
+            
+            if (player.isHost) {
+                alert(`👑 Welcome, ${name}! You are the HOST. Start the game when 4+ players join.`);
+            } else {
+                alert(`✅ Welcome to the game, ${name}!`);
+            }
+        }
+        
+        joinModal.style.display = 'none';
+        saveGameState();
+        updateUI();
+        
+        return true;
+    }
+
+    // Get a random color
+    function getRandomColor() {
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', 
+            '#118AB2', '#EF476F', '#073B4C', '#7209B7',
+            '#3A86FF', '#FB5607', '#8338EC', '#FF006E'
+        ];
+        return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    // Save game state
+    function saveGameState() {
+        gameState.timestamp = Date.now();
+        gameSync.broadcastUpdate();
+    }
+
+    // Copy game code to clipboard
+    function copyGameCode() {
+        if (!gameState.code) {
+            alert('Generate a game code first!');
+            return;
+        }
+        
+        navigator.clipboard.writeText(gameState.code)
+            .then(() => {
+                const originalText = copyCodeBtn.innerHTML;
+                copyCodeBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                copyCodeBtn.classList.add('btn-secondary');
+                
+                setTimeout(() => {
+                    copyCodeBtn.innerHTML = originalText;
+                    copyCodeBtn.classList.remove('btn-secondary');
+                }, 2000);
+            })
+            .catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Failed to copy code to clipboard');
+            });
+    }
+
+    // Emergency host assignment
+    function makeMeHost() {
+        if (gameState.players.length === 0) {
+            alert('No players in the game yet!');
+            return;
+        }
+        
+        const playerIndex = gameState.players.findIndex(p => p.id === gameState.currentPlayerId);
+        if (playerIndex === -1) {
+            alert('You are not in the game!');
+            return;
+        }
+        
+        // Remove host from anyone else
+        gameState.players.forEach(p => p.isHost = false);
+        
+        // Make current player host
+        gameState.players[playerIndex].isHost = true;
+        
+        saveGameState();
+        updateUI();
+        
+        alert(`👑 You are now the HOST! You can start the game.`);
+    }
+
+    // Add emergency button to HTML
+    function addEmergencyButton() {
+        const emergencyBtn = document.createElement('button');
+        emergencyBtn.className = 'btn btn-danger';
+        emergencyBtn.style.marginTop = '10px';
+        emergencyBtn.innerHTML = '<i class="fas fa-crown"></i> Make Me Host (EMERGENCY)';
+        emergencyBtn.onclick = makeMeHost;
+        
+        const startGameArea = document.getElementById('startGameArea');
+        if (startGameArea) {
+            startGameArea.appendChild(emergencyBtn);
+        }
+    }
+
+    // Event Listeners
+    generateCodeBtn.addEventListener('click', generateGameCode);
+    joinGameBtn.addEventListener('click', () => {
+        joinModal.style.display = 'flex';
+        joinCodeInput.value = gameState.code || '';
+    });
+    copyCodeBtn.addEventListener('click', copyGameCode);
+    
+    startGameBtn.addEventListener('click', startGame);
+    continueToVotingBtn.addEventListener('click', continueToVoting);
+    submitVoteBtn.addEventListener('click', submitVote);
+    clearVoteBtn.addEventListener('click', clearVote);
+    hostContinueAfterVote.addEventListener('click', showVotingResults);
+    nextRoundBtn.addEventListener('click', nextRound);
+    endGameBtn.addEventListener('click', endGame);
+    
+    showScoreboardBtn.addEventListener('click', showScoreboard);
+    showInstructionsBtn.addEventListener('click', () => {
+        instructionsModal.style.display = 'flex';
+    });
+    
+    closeJoinModal.addEventListener('click', () => joinModal.style.display = 'none');
+    closeScoreboardModal.addEventListener('click', () => scoreboardModal.style.display = 'none');
+    closeInstructionsModal.addEventListener('click', () => instructionsModal.style.display = 'none');
+    closeLeaderboardModal.addEventListener('click', () => leaderboardModal.style.display = 'none');
+    closeRoleModal.addEventListener('click', () => roleRevealModal.style.display = 'none');
+    closeRoleModalBtn.addEventListener('click', () => roleRevealModal.style.display = 'none');
+    
+    joinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = playerNameInput.value;
+        const code = joinCodeInput.value.toUpperCase();
+        joinGame(name, code);
+    });
+    
+    // Close modals when clicking outside
+    window.addEventListener('click', (e) => {
+        if (e.target === joinModal) joinModal.style.display = 'none';
+        if (e.target === scoreboardModal) scoreboardModal.style.display = 'none';
+        if (e.target === instructionsModal) instructionsModal.style.display = 'none';
+        if (e.target === leaderboardModal) leaderboardModal.style.display = 'none';
+        if (e.target === roleRevealModal) roleRevealModal.style.display = 'none';
+    });
+
+    // Initialize the game
+    document.addEventListener('DOMContentLoaded', function() {
+        initGame();
+        setTimeout(addEmergencyButton, 1000);
+    });
+</script>
+</body>
+</html>
