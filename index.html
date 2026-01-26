@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Raja Rani Game</title>
+    <title>Raja Rani 3D Game</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -24,6 +24,7 @@
             --kavalar-color: #2196f3;
             --card-back: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
             --card-front: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --glow-shadow: 0 0 20px;
         }
         
         body {
@@ -31,20 +32,48 @@
             color: white;
             min-height: 100vh;
             overflow-x: hidden;
+            perspective: 1200px;
         }
         
-        /* Top Navigation Bar */
+        /* 3D Background Effects */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-1000px) rotate(720deg); }
+        }
+        
+        /* Top Navigation Bar - Enhanced 3D */
         .top-nav {
-            background: rgba(0, 0, 0, 0.7);
-            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(44, 0, 62, 0.9));
+            padding: 15px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
             position: sticky;
             top: 0;
             z-index: 100;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5),
+                        0 0 40px rgba(156, 39, 176, 0.3);
+            transform-style: preserve-3d;
+            transform: translateZ(20px);
         }
         
         .nav-left, .nav-right {
@@ -54,89 +83,130 @@
         }
         
         .nav-title {
-            font-size: 1.3rem;
+            font-size: 1.4rem;
             font-weight: bold;
             background: linear-gradient(to right, var(--raja-color), var(--rani-color));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
         }
         
         .nav-btn {
-            background: rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.3), rgba(255, 152, 0, 0.3));
             border: 2px solid var(--primary-color);
             color: white;
-            padding: 8px 15px;
-            border-radius: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 8px;
             font-weight: bold;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
         }
         
         .nav-btn:hover {
-            background: var(--primary-color);
-            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            transform: translateY(-5px) rotateX(10deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4),
+                        0 0 30px rgba(156, 39, 176, 0.4);
+        }
+        
+        .nav-btn:hover::before {
+            left: 100%;
         }
         
         .game-code-display {
             font-family: monospace;
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: bold;
             color: var(--secondary-color);
-            padding: 5px 15px;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 8px;
-            border: 1px dashed var(--secondary-color);
+            padding: 8px 18px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(44, 0, 62, 0.6));
+            border-radius: 12px;
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.3);
+            text-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+            transform-style: preserve-3d;
+            transform: translateZ(10px);
         }
         
         .container {
             max-width: 1400px;
             margin: 0 auto;
             padding: 20px;
+            transform-style: preserve-3d;
         }
         
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             position: relative;
+            transform-style: preserve-3d;
+            transform: translateZ(30px);
         }
         
         .header h1 {
-            font-size: 2.5rem;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-            margin-bottom: 5px;
-            background: linear-gradient(to right, var(--raja-color), var(--rani-color));
+            font-size: 3rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.7),
+                         0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--raja-color), var(--rani-color), var(--primary-color));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 20px rgba(255, 235, 59, 0.5), 0 5px 15px rgba(0, 0, 0, 0.3); }
+            100% { text-shadow: 0 0 30px rgba(233, 30, 99, 0.7), 0 10px 25px rgba(0, 0, 0, 0.4); }
         }
         
         .header p {
-            font-size: 1rem;
+            font-size: 1.1rem;
             opacity: 0.9;
             max-width: 800px;
-            margin: 0 auto 15px;
-            line-height: 1.5;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .game-phase {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.2), rgba(255, 152, 0, 0.2));
+            padding: 12px 30px;
             border-radius: 50px;
             display: inline-block;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
             font-weight: bold;
             border: 2px solid var(--primary-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2),
+                        inset 0 0 20px rgba(156, 39, 176, 0.1);
+            transform-style: preserve-3d;
+            transform: translateZ(20px);
         }
         
         .game-section {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 25px;
+            transform-style: preserve-3d;
         }
         
         @media (min-width: 992px) {
@@ -146,146 +216,219 @@
         }
         
         .main-game-area {
-            background-color: rgba(0, 0, 0, 0.4);
-            border-radius: 15px;
-            padding: 25px;
-            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(44, 0, 62, 0.5));
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4),
+                        0 0 40px rgba(156, 39, 176, 0.2),
+                        inset 0 0 30px rgba(255, 255, 255, 0.05);
             flex: 2;
+            transform-style: preserve-3d;
+            transform: translateZ(40px);
+            transition: transform 0.5s ease;
+        }
+        
+        .main-game-area:hover {
+            transform: translateZ(45px);
         }
         
         .side-panel {
-            background-color: rgba(0, 0, 0, 0.4);
-            border-radius: 15px;
-            padding: 20px;
-            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(44, 0, 62, 0.5));
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4),
+                        0 0 40px rgba(156, 39, 176, 0.2),
+                        inset 0 0 30px rgba(255, 255, 255, 0.05);
             flex: 1;
+            display: none;
+            transform-style: preserve-3d;
+            transform: translateZ(30px);
+            transition: transform 0.5s ease;
+        }
+        
+        .side-panel:hover {
+            transform: translateZ(35px);
+        }
+        
+        .side-panel.visible {
+            display: block;
         }
         
         .panel-title {
-            font-size: 1.4rem;
-            margin-bottom: 15px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--primary-color);
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary-color);
             display: flex;
             align-items: center;
             gap: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .panel-title i {
             color: var(--secondary-color);
+            filter: drop-shadow(0 0 5px rgba(255, 152, 0, 0.5));
         }
         
         .code-section {
-            background: rgba(0, 0, 0, 0.6);
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 25px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(44, 0, 62, 0.7));
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
             text-align: center;
             border: 2px dashed var(--primary-color);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3),
+                        0 0 30px rgba(156, 39, 176, 0.3);
+            transform-style: preserve-3d;
+            transform: translateZ(25px);
         }
         
         .code-display {
-            font-size: 2.5rem;
+            font-size: 3rem;
             font-weight: bold;
-            letter-spacing: 10px;
-            margin: 15px 0;
+            letter-spacing: 15px;
+            margin: 20px 0;
             color: var(--secondary-color);
-            text-shadow: 0 0 10px rgba(255, 152, 0, 0.7);
+            text-shadow: 0 0 20px rgba(255, 152, 0, 0.8),
+                         0 5px 15px rgba(0, 0, 0, 0.3);
             font-family: monospace;
-            min-height: 70px;
+            min-height: 80px;
             display: flex;
             align-items: center;
             justify-content: center;
+            animation: codePulse 2s infinite alternate;
+        }
+        
+        @keyframes codePulse {
+            0% { transform: scale(1); text-shadow: 0 0 20px rgba(255, 152, 0, 0.8); }
+            100% { transform: scale(1.05); text-shadow: 0 0 30px rgba(255, 152, 0, 1); }
         }
         
         .code-actions {
             display: flex;
-            gap: 10px;
+            gap: 15px;
             justify-content: center;
             flex-wrap: wrap;
         }
         
         .btn {
-            padding: 12px 20px;
+            padding: 14px 24px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-weight: bold;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            transition: all 0.3s ease;
-            font-size: 1rem;
+            gap: 10px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transform: translateZ(5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px) translateZ(10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4),
+                        0 0 25px rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
         }
         
         .btn-primary {
-            background-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), #7b1fa2);
             color: white;
         }
         
         .btn-secondary {
-            background-color: var(--secondary-color);
+            background: linear-gradient(135deg, var(--secondary-color), #f57c00);
             color: white;
         }
         
         .btn-success {
-            background-color: #4CAF50;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
             color: white;
         }
         
         .btn-danger {
-            background-color: #f44336;
+            background: linear-gradient(135deg, #f44336, #c62828);
             color: white;
         }
         
         .btn-warning {
-            background-color: #ff9800;
+            background: linear-gradient(135deg, #ff9800, #ef6c00);
             color: white;
         }
         
         .btn-large {
-            padding: 15px 30px;
-            font-size: 1.2rem;
+            padding: 18px 35px;
+            font-size: 1.3rem;
+            transform: translateZ(10px);
         }
         
         .btn:hover:not(:disabled) {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            transform: translateY(-8px) translateZ(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5),
+                        0 0 35px rgba(255, 255, 255, 0.3);
         }
         
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+            transform: none !important;
         }
         
         .btn:active:not(:disabled) {
-            transform: translateY(0);
+            transform: translateY(-2px) translateZ(5px);
+            transition: all 0.1s ease;
         }
         
-        /* Cards Grid */
+        /* Enhanced 3D Cards Grid */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+            perspective: 1000px;
         }
         
         @media (max-width: 768px) {
             .cards-grid {
-                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-                gap: 10px;
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+                gap: 15px;
             }
         }
         
         .card {
-            height: 150px;
+            height: 180px;
             perspective: 1000px;
             cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover:not(.flipped):not(.locked) {
+            transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
         }
         
         .card-inner {
@@ -293,19 +436,20 @@
             width: 100%;
             height: 100%;
             text-align: center;
-            transition: transform 0.8s;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             transform-style: preserve-3d;
-            border-radius: 10px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
         }
         
         .card.flipped .card-inner {
-            transform: rotateY(180deg);
+            transform: rotateY(180deg) rotateZ(5deg);
         }
         
         .card.locked {
             cursor: not-allowed;
             opacity: 0.7;
+            transform: none !important;
         }
         
         .card-front, .card-back {
@@ -314,220 +458,314 @@
             height: 100%;
             -webkit-backface-visibility: hidden;
             backface-visibility: hidden;
-            border-radius: 10px;
+            border-radius: 15px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 10px;
+            padding: 15px;
+            overflow: hidden;
         }
         
         .card-front {
-            background: var(--card-front);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
             transform: rotateY(180deg);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
         }
         
         .card-back {
-            background: var(--card-back);
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
             color: white;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.3);
         }
         
         .card-back i {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+            font-size: 3rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
         }
         
         .card-role {
             font-weight: bold;
-            font-size: 1rem;
-            margin-bottom: 5px;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
         }
         
         .card-points {
-            font-size: 1.2rem;
+            font-size: 1.5rem;
             font-weight: bold;
             color: gold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
         }
         
         .card-player {
-            font-size: 0.8rem;
-            margin-top: 5px;
+            font-size: 0.9rem;
+            margin-top: 8px;
             opacity: 0.8;
         }
         
-        /* Players Grid */
+        /* Enhanced 3D Players Grid */
         .players-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+            perspective: 800px;
         }
         
         @media (max-width: 768px) {
             .players-grid {
-                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-                gap: 12px;
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
             }
         }
         
         .player-card {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 15px;
+            padding: 20px;
             text-align: center;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
             overflow: hidden;
             border: 3px solid transparent;
             cursor: pointer;
+            transform-style: preserve-3d;
+            transform: translateZ(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .player-card:hover:not(.voted)::before {
+            transform: translateX(100%);
         }
         
         .player-card:hover:not(.voted) {
-            transform: translateY(-5px);
+            transform: translateY(-10px) translateZ(20px);
             border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                        0 0 30px rgba(255, 255, 255, 0.1);
         }
         
         .player-card.voted {
             border-color: var(--secondary-color);
-            box-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.7),
+                        0 15px 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(-5px) translateZ(15px);
         }
         
         .player-card.rank-1 {
             border-color: gold;
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8),
+                        0 20px 40px rgba(0, 0, 0, 0.4);
+            animation: rankGlow 2s infinite alternate;
+        }
+        
+        @keyframes rankGlow {
+            0% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.7), 0 15px 30px rgba(0, 0, 0, 0.3); }
+            100% { box-shadow: 0 0 35px rgba(255, 215, 0, 1), 0 20px 40px rgba(0, 0, 0, 0.4); }
         }
         
         .player-avatar {
-            width: 60px;
-            height: 60px;
-            border-radius: 10px;
-            margin: 0 auto 10px;
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            margin: 0 auto 15px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
+            font-size: 2rem;
             background: rgba(0, 0, 0, 0.3);
-            border: 3px solid;
+            border: 4px solid #666;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .player-card:hover .player-avatar {
+            transform: rotateY(20deg) scale(1.1);
+            border-color: var(--primary-color);
         }
         
         .player-name {
             font-weight: bold;
-            margin-bottom: 5px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .player-points {
-            font-size: 1.2rem;
+            font-size: 1.4rem;
             font-weight: bold;
             color: gold;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
         }
         
         .player-role {
-            font-size: 0.9rem;
-            padding: 3px 8px;
+            font-size: 0.95rem;
+            padding: 5px 12px;
             border-radius: 20px;
             display: inline-block;
             font-weight: bold;
-            background: rgba(255, 255, 255, 0.2);
-            margin-top: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            margin-top: 8px;
+            transition: all 0.3s ease;
         }
         
-        /* Game Action Center */
+        .player-card:hover .player-role {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+        
+        /* Enhanced 3D Game Action Center */
         .game-action-center {
             text-align: center;
-            padding: 30px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 15px;
-            margin: 20px 0;
-            border: 2px solid var(--primary-color);
+            padding: 35px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(44, 0, 62, 0.4));
+            border-radius: 20px;
+            margin: 25px 0;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3),
+                        0 0 40px rgba(156, 39, 176, 0.3),
+                        inset 0 0 40px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transform: translateZ(30px);
         }
         
         .action-title {
-            font-size: 1.8rem;
-            margin-bottom: 15px;
+            font-size: 2rem;
+            margin-bottom: 20px;
             color: var(--secondary-color);
+            text-shadow: 0 0 20px rgba(255, 152, 0, 0.5),
+                         0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite alternate;
         }
         
         .action-description {
-            margin-bottom: 25px;
-            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
             opacity: 0.9;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .action-buttons {
             display: flex;
-            gap: 15px;
+            gap: 20px;
             justify-content: center;
             flex-wrap: wrap;
         }
         
-        /* Score Board */
+        /* Enhanced Score Board */
         .score-board {
-            margin-top: 20px;
+            margin-top: 25px;
             overflow-x: auto;
+            transform-style: preserve-3d;
+            transform: translateZ(20px);
         }
         
         .score-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
         }
         
         .score-table th, .score-table td {
-            padding: 12px 15px;
+            padding: 15px;
             text-align: left;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
         }
         
         .score-table th {
-            background-color: rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.3), rgba(255, 152, 0, 0.3));
             font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .score-table tr:hover {
-            background-color: rgba(255, 255, 255, 0.05);
+            background-color: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
         }
         
-        /* Voting Section */
+        .score-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Enhanced Voting Section */
         .voting-section {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 20px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(44, 0, 62, 0.4));
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
             text-align: center;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3),
+                        inset 0 0 30px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transform: translateZ(25px);
         }
         
         .voting-instruction {
-            margin-bottom: 15px;
-            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
-        /* Instructions */
+        /* Enhanced Instructions */
         .instructions {
-            margin-top: 30px;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
-            font-size: 0.95rem;
+            margin-top: 35px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(44, 0, 62, 0.4));
+            border-radius: 15px;
+            font-size: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transform: translateZ(20px);
         }
         
         .instructions h3 {
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             color: var(--secondary-color);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .instructions ul {
-            padding-left: 20px;
+            padding-left: 25px;
         }
         
         .instructions li {
-            margin-bottom: 8px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            padding: 5px;
+            border-radius: 5px;
         }
         
-        /* Modal Styles */
+        .instructions li:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+        
+        /* Enhanced Modal Styles */
         .modal {
             display: none;
             position: fixed;
@@ -535,125 +773,189 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.8);
+            background-color: rgba(0, 0, 0, 0.9);
             z-index: 1000;
             align-items: center;
             justify-content: center;
+            backdrop-filter: blur(10px);
         }
         
         .modal-content {
             background: linear-gradient(135deg, var(--dark-color), #4a148c);
             width: 90%;
-            max-width: 500px;
-            border-radius: 15px;
-            padding: 25px;
-            border: 2px solid var(--primary-color);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            max-width: 550px;
+            border-radius: 20px;
+            padding: 30px;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6),
+                        0 0 50px rgba(156, 39, 176, 0.5);
+            transform-style: preserve-3d;
+            transform: translateZ(50px) rotateX(5deg);
+            animation: modalAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes modalAppear {
+            0% { transform: translateZ(0) rotateX(20deg) scale(0.8); opacity: 0; }
+            100% { transform: translateZ(50px) rotateX(5deg) scale(1); opacity: 1; }
         }
         
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
         
         .modal-header h2 {
             color: var(--secondary-color);
+            text-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
         }
         
         .close-modal {
             background: none;
             border: none;
             color: white;
-            font-size: 1.8rem;
+            font-size: 2rem;
             cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(90deg);
         }
         
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
         
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .form-control {
             width: 100%;
-            padding: 12px;
-            border-radius: 8px;
+            padding: 15px;
+            border-radius: 12px;
             border: 2px solid rgba(255, 255, 255, 0.2);
-            background-color: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.6);
             color: white;
-            font-size: 1rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
         }
         
-        /* Animation */
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 25px rgba(156, 39, 176, 0.5),
+                        inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Enhanced Animations */
         @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+            0% { transform: scale(1); text-shadow: 0 0 20px rgba(255, 152, 0, 0.5); }
+            100% { transform: scale(1.05); text-shadow: 0 0 30px rgba(255, 152, 0, 0.8); }
         }
         
         .pulse {
-            animation: pulse 2s infinite;
+            animation: pulse 1.5s infinite alternate;
         }
         
         @keyframes glow {
-            0% { box-shadow: 0 0 5px var(--secondary-color); }
-            50% { box-shadow: 0 0 20px var(--secondary-color); }
-            100% { box-shadow: 0 0 5px var(--secondary-color); }
+            0% { box-shadow: 0 0 15px var(--secondary-color); }
+            50% { box-shadow: 0 0 30px var(--secondary-color), 0 0 40px var(--secondary-color); }
+            100% { box-shadow: 0 0 15px var(--secondary-color); }
         }
         
         .glow {
-            animation: glow 3s infinite;
+            animation: glow 2s infinite;
+        }
+        
+        @keyframes float3d {
+            0% { transform: translateZ(0px) rotateX(0deg) rotateY(0deg); }
+            33% { transform: translateZ(20px) rotateX(5deg) rotateY(10deg); }
+            66% { transform: translateZ(10px) rotateX(-5deg) rotateY(-10deg); }
+            100% { transform: translateZ(0px) rotateX(0deg) rotateY(0deg); }
+        }
+        
+        .float-3d {
+            animation: float3d 6s infinite ease-in-out;
         }
         
         .hidden {
             display: none;
         }
         
-        /* Status Messages */
+        /* Enhanced Status Messages */
         .status-message {
-            padding: 10px 15px;
-            border-radius: 8px;
-            margin-bottom: 15px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
             text-align: center;
             font-weight: bold;
+            border-left: 6px solid;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transform: translateZ(15px);
+            transition: all 0.3s ease;
         }
         
         .status-info {
-            background: rgba(33, 150, 243, 0.2);
-            border-left: 4px solid #2196F3;
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.2), rgba(21, 101, 192, 0.2));
+            border-left-color: #2196F3;
         }
         
         .status-success {
-            background: rgba(76, 175, 80, 0.2);
-            border-left: 4px solid #4CAF50;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(56, 142, 60, 0.2));
+            border-left-color: #4CAF50;
         }
         
         .status-warning {
-            background: rgba(255, 152, 0, 0.2);
-            border-left: 4px solid #FF9800;
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.2), rgba(245, 124, 0, 0.2));
+            border-left-color: #FF9800;
         }
         
-        /* Leaderboard */
+        .status-message:hover {
+            transform: translateZ(20px) translateY(-5px);
+        }
+        
+        /* Enhanced Leaderboard */
         .leaderboard-player {
             display: flex;
             align-items: center;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            margin-bottom: 10px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 15px;
+            margin-bottom: 15px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            transform: translateZ(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .leaderboard-player:hover {
+            transform: translateZ(20px) translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                        0 0 30px rgba(255, 255, 255, 0.1);
         }
         
         .leaderboard-rank {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             font-weight: bold;
-            width: 50px;
+            width: 60px;
             text-align: center;
+            color: gold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
         }
         
         .leaderboard-info {
@@ -662,40 +964,49 @@
         
         .leaderboard-name {
             font-weight: bold;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .leaderboard-role {
-            font-size: 0.9rem;
+            font-size: 1rem;
             opacity: 0.8;
+            margin-top: 5px;
         }
         
         .leaderboard-points {
-            font-size: 1.3rem;
+            font-size: 1.5rem;
             font-weight: bold;
             color: gold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
         }
         
-        /* Game Flow Steps */
+        /* Enhanced Game Flow Steps */
         .game-flow {
             display: flex;
             justify-content: space-between;
-            margin: 20px 0;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
+            margin: 25px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(44, 0, 62, 0.4));
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transform: translateZ(25px);
         }
         
         .flow-step {
             text-align: center;
             flex: 1;
-            padding: 10px;
+            padding: 15px;
             position: relative;
+            transition: all 0.3s ease;
         }
         
         .flow-step.active {
             color: var(--secondary-color);
             font-weight: bold;
+            transform: translateZ(15px);
         }
         
         .flow-step.completed {
@@ -704,60 +1015,67 @@
         
         .step-number {
             display: inline-block;
-            width: 30px;
-            height: 30px;
+            width: 40px;
+            height: 40px;
             background: rgba(255, 255, 255, 0.2);
             border-radius: 50%;
-            line-height: 30px;
-            margin-bottom: 5px;
+            line-height: 40px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
         }
         
         .flow-step.active .step-number {
-            background: var(--secondary-color);
+            background: linear-gradient(135deg, var(--secondary-color), #f57c00);
             color: white;
+            transform: scale(1.2) translateZ(10px);
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.7);
         }
         
         .flow-step.completed .step-number {
-            background: #4CAF50;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
             color: white;
         }
         
         /* Role Colors */
-        .role-raja { color: #ffeb3b; }
-        .role-rani { color: #e91e63; }
-        .role-thirudan { color: #4caf50; }
-        .role-police { color: #2196f3; }
-        .role-mandhiri { color: #9c27b0; }
-        .role-senapathi { color: #ff9800; }
-        .role-thalapathi { color: #f44336; }
-        .role-amaichar { color: #00bcd4; }
-        .role-palkarar { color: #8bc34a; }
-        .role-bandhari { color: #ffc107; }
-        .role-kavalar { color: #795548; }
-        .role-otturar { color: #607d8b; }
-        .role-dhapalkarar { color: #3f51b5; }
-        .role-dharmakartha { color: #009688; }
+        .role-raja { color: #ffeb3b; text-shadow: 0 0 10px rgba(255, 235, 59, 0.5); }
+        .role-rani { color: #e91e63; text-shadow: 0 0 10px rgba(233, 30, 99, 0.5); }
+        .role-thirudan { color: #4caf50; text-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
+        .role-police { color: #2196f3; text-shadow: 0 0 10px rgba(33, 150, 243, 0.5); }
+        .role-mandhiri { color: #9c27b0; text-shadow: 0 0 10px rgba(156, 39, 176, 0.5); }
+        .role-senapathi { color: #ff9800; text-shadow: 0 0 10px rgba(255, 152, 0, 0.5); }
+        .role-thalapathi { color: #f44336; text-shadow: 0 0 10px rgba(244, 67, 54, 0.5); }
+        .role-amaichar { color: #00bcd4; text-shadow: 0 0 10px rgba(0, 188, 212, 0.5); }
+        .role-palkarar { color: #8bc34a; text-shadow: 0 0 10px rgba(139, 195, 74, 0.5); }
+        .role-bandhari { color: #ffc107; text-shadow: 0 0 10px rgba(255, 193, 7, 0.5); }
+        .role-kavalar { color: #795548; text-shadow: 0 0 10px rgba(121, 85, 72, 0.5); }
+        .role-otturar { color: #607d8b; text-shadow: 0 0 10px rgba(96, 125, 139, 0.5); }
+        .role-dhapalkarar { color: #3f51b5; text-shadow: 0 0 10px rgba(63, 81, 181, 0.5); }
+        .role-dharmakartha { color: #009688; text-shadow: 0 0 10px rgba(0, 150, 136, 0.5); }
         
         /* Close Game Button */
         .close-game-btn {
-            background: rgba(255, 50, 50, 0.2);
+            background: linear-gradient(135deg, rgba(255, 50, 50, 0.3), rgba(204, 34, 34, 0.3));
             border: 2px solid #ff4444;
             color: white;
-            width: 40px;
-            height: 40px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 1.2rem;
-            transition: all 0.3s ease;
+            font-size: 1.3rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             margin-right: 5px;
+            box-shadow: 0 8px 20px rgba(255, 68, 68, 0.3);
         }
         
         .close-game-btn:hover {
-            background: rgba(255, 50, 50, 0.5);
-            transform: scale(1.1);
+            background: linear-gradient(135deg, #ff4444, #cc2222);
+            transform: scale(1.2) rotate(90deg);
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.6);
         }
         
         /* Home Page Styles */
@@ -769,57 +1087,423 @@
             min-height: 80vh;
             text-align: center;
             padding: 20px;
+            transform-style: preserve-3d;
         }
         
         .game-logo {
-            font-size: 4rem;
-            margin-bottom: 20px;
+            font-size: 5rem;
+            margin-bottom: 25px;
             color: var(--primary-color);
-            text-shadow: 0 0 20px rgba(156, 39, 176, 0.7);
+            text-shadow: 0 0 30px rgba(156, 39, 176, 0.8);
+            animation: logoFloat 4s infinite ease-in-out;
+            transform-style: preserve-3d;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { transform: translateZ(0) rotateY(0deg); }
+            50% { transform: translateZ(50px) rotateY(20deg); }
         }
         
         .start-options {
             display: flex;
-            gap: 20px;
-            margin-top: 30px;
+            gap: 30px;
+            margin-top: 40px;
             flex-wrap: wrap;
             justify-content: center;
+            perspective: 1000px;
         }
         
         .start-card {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 30px;
-            width: 300px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 20px;
+            padding: 35px;
+            width: 320px;
             text-align: center;
-            border: 2px solid var(--primary-color);
-            transition: all 0.3s ease;
+            border: 3px solid var(--primary-color);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            transform: translateZ(30px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
         }
         
         .start-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            transform: translateY(-20px) translateZ(50px) rotateX(5deg);
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.4),
+                        0 0 50px rgba(156, 39, 176, 0.4);
             border-color: var(--secondary-color);
         }
         
         .start-card i {
-            font-size: 3rem;
-            margin-bottom: 15px;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
             color: var(--secondary-color);
+            filter: drop-shadow(0 0 10px rgba(255, 152, 0, 0.5));
         }
         
         .start-card h3 {
-            margin-bottom: 15px;
-            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-size: 1.7rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
         
         .start-card p {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        /* Round Results Styles */
+        .round-results {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(44, 0, 62, 0.6));
+            border-radius: 20px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4),
+                        0 0 50px rgba(156, 39, 176, 0.4),
+                        inset 0 0 40px rgba(0, 0, 0, 0.3);
+            transform-style: preserve-3d;
+            transform: translateZ(35px);
+            text-align: center;
+        }
+        
+        .round-results h3 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            font-size: 2rem;
+            text-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.4s ease;
+            transform-style: preserve-3d;
+            transform: translateZ(15px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .result-card:hover {
+            transform: translateZ(25px) translateY(-10px);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3),
+                        0 0 35px rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-card.winner {
+            border: 4px solid gold;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.6),
+                        0 25px 45px rgba(0, 0, 0, 0.3);
+            animation: winnerGlow 2s infinite alternate;
+        }
+        
+        @keyframes winnerGlow {
+            0% { border-color: gold; box-shadow: 0 0 30px rgba(255, 215, 0, 0.6); }
+            100% { border-color: #ffcc00; box-shadow: 0 0 50px rgba(255, 204, 0, 0.8); }
+        }
+        
+        .result-points-change {
+            font-size: 1rem;
+            margin-top: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .points-up {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), rgba(56, 142, 60, 0.3));
+            color: #4CAF50;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        .points-same {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.3), rgba(21, 101, 192, 0.3));
+            color: #2196F3;
+            text-shadow: 0 0 10px rgba(33, 150, 243, 0.3);
+        }
+        
+        .points-down {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(198, 40, 40, 0.3));
+            color: #f44336;
+            text-shadow: 0 0 10px rgba(244, 67, 54, 0.3);
+        }
+        
+        /* Mobile-Specific Enhancements */
+        @media (max-width: 768px) {
+            body {
+                perspective: 800px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+                letter-spacing: 2px;
+            }
+            
+            .game-phase {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .nav-btn {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .game-code-display {
+                font-size: 1.1rem;
+                padding: 6px 12px;
+            }
+            
+            .main-game-area, .side-panel {
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            .code-display {
+                font-size: 2.2rem;
+                letter-spacing: 10px;
+            }
+            
+            .btn {
+                padding: 12px 18px;
+                font-size: 1rem;
+            }
+            
+            .btn-large {
+                padding: 15px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+                gap: 12px;
+            }
+            
+            .card {
+                height: 150px;
+            }
+            
+            .card-back i {
+                font-size: 2.2rem;
+            }
+            
+            .card-role {
+                font-size: 1rem;
+            }
+            
+            .card-points {
+                font-size: 1.2rem;
+            }
+            
+            .players-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
+            }
+            
+            .player-card {
+                padding: 15px;
+            }
+            
+            .player-avatar {
+                width: 55px;
+                height: 55px;
+                font-size: 1.5rem;
+            }
+            
+            .game-action-center {
+                padding: 25px;
+            }
+            
+            .action-title {
+                font-size: 1.6rem;
+            }
+            
+            .action-description {
+                font-size: 1.1rem;
+            }
+            
+            .start-card {
+                width: 100%;
+                max-width: 300px;
+                padding: 25px;
+            }
+            
+            .start-card i {
+                font-size: 2.8rem;
+            }
+            
+            .start-card h3 {
+                font-size: 1.5rem;
+            }
+            
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 15px;
+            }
+            
+            .game-flow {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .flow-step {
+                padding: 10px;
+            }
+            
+            /* Disable some 3D effects on mobile for performance */
+            .card:hover:not(.flipped):not(.locked),
+            .player-card:hover:not(.voted),
+            .start-card:hover {
+                transform: none;
+            }
+            
+            /* Add touch-friendly active states */
+            .card:active:not(.flipped):not(.locked) {
+                transform: translateY(-5px);
+            }
+            
+            .player-card:active:not(.voted) {
+                transform: translateY(-5px);
+            }
+            
+            .btn:active:not(:disabled) {
+                transform: translateY(-3px);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            }
+            
+            .card {
+                height: 130px;
+            }
+            
+            .players-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .code-display {
+                font-size: 1.8rem;
+                letter-spacing: 8px;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .nav-btn {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* Loading Animation */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .loader.spinning {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(156, 39, 176, 0.3);
+            border-top: 8px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 30px rgba(156, 39, 176, 0.5);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg) translateZ(0); }
+            100% { transform: rotate(360deg) translateZ(50px); }
+        }
+        
+        /* Particle Generator */
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+        }
+        
+        /* Floating Animation */
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0) translateZ(0); }
+            50% { transform: translateY(-20px) translateZ(10px); }
+        }
+        
+        .float {
+            animation: floatUpDown 3s ease-in-out infinite;
+        }
+        
+        /* Shine Effect */
+        .shine {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 30%,
+                rgba(255, 255, 255, 0.1) 50%,
+                rgba(255, 255, 255, 0) 70%
+            );
+            transform: rotate(30deg);
+            transition: all 0.6s;
+        }
+        
+        .shine:hover::after {
+            left: 100%;
         }
     </style>
 </head>
 <body>
+    <!-- 3D Background Particles -->
+    <div class="bg-particles" id="bgParticles"></div>
+    
+    <!-- Loading Spinner -->
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; font-size: 1.2rem;">Loading Game...</p>
+    </div>
+    
     <!-- Top Navigation Bar -->
     <div class="top-nav">
         <div class="nav-left">
@@ -827,7 +1511,7 @@
                 <i class="fas fa-times"></i>
             </button>
             <div class="nav-title">
-                <i class="fas fa-crown"></i> Raja Rani
+                <i class="fas fa-crown"></i> Raja Rani 3D
             </div>
             <button class="nav-btn" id="showScoreboardBtn">
                 <i class="fas fa-trophy"></i> Scoreboard
@@ -837,7 +1521,7 @@
             </button>
         </div>
         <div class="nav-right">
-            <div class="game-code-display" id="topGameCode">-----</div>
+            <div class="game-code-display float-3d" id="topGameCode">-----</div>
             <div id="playerCountDisplay">Players: 0/15</div>
         </div>
     </div>
@@ -847,23 +1531,23 @@
         <div class="game-logo">
             <i class="fas fa-crown"></i>
         </div>
-        <h1 style="font-size: 3rem; margin-bottom: 10px; background: linear-gradient(to right, var(--raja-color), var(--rani-color)); -webkit-background-clip: text; background-clip: text; color: transparent;">Raja Rani Game</h1>
-        <p style="font-size: 1.2rem; max-width: 800px; margin-bottom: 40px; opacity: 0.9;">
-            A thrilling social deduction game where players take on hidden roles,<br>
-            Police hunts the Thief, and only the wisest will prevail!
+        <h1 style="font-size: 3.5rem; margin-bottom: 15px; background: linear-gradient(to right, var(--raja-color), var(--rani-color), var(--primary-color)); -webkit-background-clip: text; background-clip: text; color: transparent;">Raja Rani 3D</h1>
+        <p style="font-size: 1.3rem; max-width: 800px; margin-bottom: 50px; opacity: 0.9; line-height: 1.6;">
+            An immersive social deduction game with stunning 3D visuals!<br>
+            Assume hidden roles, Police hunts the Thief, and only the wisest will prevail!
         </p>
         
         <div class="start-options">
-            <div class="start-card">
+            <div class="start-card shine">
                 <i class="fas fa-plus-circle"></i>
                 <h3>Create New Game</h3>
-                <p>Start a new game and share the code with friends</p>
+                <p>Start a new 3D game and share the code with friends</p>
                 <button class="btn btn-primary" id="createGameBtn">
                     <i class="fas fa-plus"></i> Create Game
                 </button>
             </div>
             
-            <div class="start-card">
+            <div class="start-card shine">
                 <i class="fas fa-user-plus"></i>
                 <h3>Join Existing Game</h3>
                 <p>Join a game using a 5-6 character code</p>
@@ -872,7 +1556,7 @@
                 </button>
             </div>
             
-            <div class="start-card">
+            <div class="start-card shine">
                 <i class="fas fa-graduation-cap"></i>
                 <h3>How to Play</h3>
                 <p>Learn the rules and strategies</p>
@@ -882,7 +1566,7 @@
             </div>
         </div>
         
-        <div class="instructions" style="margin-top: 40px; max-width: 800px;">
+        <div class="instructions" style="margin-top: 50px; max-width: 800px;">
             <h3><i class="fas fa-star"></i> Quick Rules</h3>
             <ul>
                 <li>First 4 players get: <strong>Raja, Rani, Thirudan, and Police</strong></li>
@@ -897,7 +1581,7 @@
     <!-- Game Container (Initially shown) -->
     <div id="gameContainer" class="container">
         <div class="header">
-            <h1>Raja Rani Game</h1>
+            <h1>Raja Rani 3D</h1>
             <p>Join with a secret code, pick cards to get hidden roles, and vote to find the Thirudan!</p>
             
             <div class="game-phase" id="gamePhase">Phase: Waiting for Players</div>
@@ -924,7 +1608,7 @@
         </div>
         
         <div class="game-section">
-            <div class="main-game-area">
+            <div class="main-game-area shine">
                 <!-- Game Setup Area -->
                 <div id="setupArea">
                     <h2 class="panel-title"><i class="fas fa-code"></i> Game Setup</h2>
@@ -1022,14 +1706,19 @@
                     </div>
                 </div>
                 
-                <!-- Next Round Phase -->
-                <div id="nextRoundSection" class="hidden">
-                    <div class="game-action-center">
-                        <h2 class="action-title">Round <span id="currentRound">1</span> Complete!</h2>
-                        <p class="action-description" id="roundResult">
-                            Waiting for results...
-                        </p>
-                        <div class="action-buttons">
+                <!-- Round Results Section -->
+                <div id="roundResultsSection" class="hidden">
+                    <div class="round-results">
+                        <h3>Round <span id="currentRound">1</span> Complete!</h3>
+                        <div id="roundResult" style="font-size: 1.3rem; margin-bottom: 25px; line-height: 1.5;">
+                            <!-- Round result message will be added here -->
+                        </div>
+                        
+                        <div id="roundResultsGrid" class="results-grid">
+                            <!-- Individual player results will be added here -->
+                        </div>
+                        
+                        <div class="action-buttons" style="margin-top: 30px;">
                             <button class="btn btn-success btn-large" id="nextRoundBtn">
                                 <i class="fas fa-forward"></i> NEXT ROUND
                             </button>
@@ -1041,17 +1730,18 @@
                 </div>
             </div>
             
-            <div class="side-panel">
-                <h2 class="panel-title"><i class="fas fa-gamepad"></i> Live Scoreboard</h2>
+            <!-- Side panel (hidden during gameplay) -->
+            <div class="side-panel shine" id="sidePanel">
+                <h2 class="panel-title"><i class="fas fa-gamepad"></i> Game Scoreboard</h2>
                 
                 <div class="score-board">
-                    <h3 style="margin-bottom: 10px;">Round: <span id="displayRound">1</span></h3>
+                    <h3 style="margin-bottom: 15px;">Round: <span id="displayRound">1</span></h3>
                     <table class="score-table">
                         <thead>
                             <tr>
                                 <th>Rank</th>
                                 <th>Player</th>
-                                <th>Points</th>
+                                <th>Total Points</th>
                                 <th>Role</th>
                             </tr>
                         </thead>
@@ -1061,14 +1751,13 @@
                     </table>
                 </div>
                 
-                <div class="instructions" style="margin-top: 25px;">
-                    <h3><i class="fas fa-shield-alt"></i> Current Game Info</h3>
+                <div class="instructions" style="margin-top: 30px;">
+                    <h3><i class="fas fa-shield-alt"></i> Game Info</h3>
                     <div id="currentGameInfo">
                         <p><strong>Game Code:</strong> <span id="infoGameCode">-----</span></p>
                         <p><strong>Players:</strong> <span id="infoPlayerCount">0</span>/15</p>
+                        <p><strong>Round:</strong> <span id="infoRound">1</span></p>
                         <p><strong>Phase:</strong> <span id="infoGamePhase">Waiting</span></p>
-                        <p><strong>Host:</strong> <span id="infoHostName">-</span></p>
-                        <p><strong>Your Role:</strong> <span id="yourRoleDisplay">-</span></p>
                     </div>
                 </div>
             </div>
@@ -1181,12 +1870,12 @@
                 <h2><i class="fas fa-user-secret"></i> Your Secret Role</h2>
                 <button class="close-modal" id="closeRoleModal">&times;</button>
             </div>
-            <div style="text-align: center; padding: 20px;">
-                <div id="roleIcon" style="font-size: 4rem; margin-bottom: 20px;"></div>
-                <h3 id="roleName" style="font-size: 2rem; margin-bottom: 10px;"></h3>
-                <div id="rolePoints" style="font-size: 2.5rem; color: gold; font-weight: bold; margin-bottom: 20px;"></div>
-                <p id="roleDescription" style="opacity: 0.8;"></p>
-                <button class="btn btn-primary" style="margin-top: 20px;" id="closeRoleModalBtn">
+            <div style="text-align: center; padding: 25px;">
+                <div id="roleIcon" style="font-size: 5rem; margin-bottom: 25px; filter: drop-shadow(0 0 15px rgba(255,255,255,0.3));"></div>
+                <h3 id="roleName" style="font-size: 2.5rem; margin-bottom: 15px;"></h3>
+                <div id="rolePoints" style="font-size: 3rem; color: gold; font-weight: bold; margin-bottom: 25px; text-shadow: 0 0 20px rgba(255,215,0,0.5);"></div>
+                <p id="roleDescription" style="opacity: 0.8; font-size: 1.1rem; line-height: 1.5;"></p>
+                <button class="btn btn-primary" style="margin-top: 30px;" id="closeRoleModalBtn">
                     <i class="fas fa-check"></i> Got It!
                 </button>
             </div>
@@ -1194,12 +1883,12 @@
     </div>
 
    <script>
-    // Game state
+    // Enhanced 3D Game state
     const gameState = {
         code: null,
         players: [],
         cards: [],
-        gamePhase: 'waiting', // waiting, cardSelection, voting, results, ended
+        gamePhase: 'waiting',
         votes: {},
         round: 1,
         votingComplete: false,
@@ -1256,7 +1945,7 @@
     const setupArea = document.getElementById('setupArea');
     const cardSelectionSection = document.getElementById('cardSelectionSection');
     const votingSection = document.getElementById('votingSection');
-    const nextRoundSection = document.getElementById('nextRoundSection');
+    const roundResultsSection = document.getElementById('roundResultsSection');
     const cardsGrid = document.getElementById('cardsGrid');
     const votingGrid = document.getElementById('votingGrid');
     const votingInstruction = document.getElementById('votingInstruction');
@@ -1277,7 +1966,11 @@
     const scoreTableEl = document.getElementById('scoreTable');
     const showScoreboardBtn = document.getElementById('showScoreboardBtn');
     const showInstructionsBtn = document.getElementById('showInstructionsBtn');
-    const yourRoleDisplay = document.getElementById('yourRoleDisplay');
+    const sidePanel = document.getElementById('sidePanel');
+    const roundResultsGrid = document.getElementById('roundResultsGrid');
+    const infoRound = document.getElementById('infoRound');
+    const loader = document.getElementById('loader');
+    const bgParticles = document.getElementById('bgParticles');
     
     // New elements for home page
     const homePage = document.getElementById('homePage');
@@ -1297,7 +1990,6 @@
     const infoGameCode = document.getElementById('infoGameCode');
     const infoPlayerCount = document.getElementById('infoPlayerCount');
     const infoGamePhase = document.getElementById('infoGamePhase');
-    const infoHostName = document.getElementById('infoHostName');
 
     // Modal elements
     const joinModal = document.getElementById('joinModal');
@@ -1320,6 +2012,55 @@
     const roleNameEl = document.getElementById('roleName');
     const rolePointsEl = document.getElementById('rolePoints');
     const roleDescriptionEl = document.getElementById('roleDescription');
+
+    // Create 3D background particles
+    function createParticles() {
+        const particleCount = window.innerWidth < 768 ? 30 : 50;
+        
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            const size = Math.random() * 40 + 10;
+            const x = Math.random() * 100;
+            const y = Math.random() * 100;
+            const delay = Math.random() * 20;
+            
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${x}%`;
+            particle.style.top = `${y}%`;
+            particle.style.animationDelay = `${delay}s`;
+            
+            bgParticles.appendChild(particle);
+        }
+    }
+
+    // Enhanced 3D hover effects
+    function add3DHoverEffects() {
+        const cards = document.querySelectorAll('.card:not(.flipped):not(.locked)');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                if (window.innerWidth > 768) { // Only on desktop
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateY = (x - centerX) / 25;
+                    const rotateX = (centerY - y) / 25;
+                    
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+                }
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+    }
 
     // Simulated WebSocket
     class GameSync {
@@ -1377,66 +2118,83 @@
 
     const gameSync = new GameSync();
 
-    // Initialize the game
+    // Initialize the game with enhanced 3D effects
     function initGame() {
-        playerNameInput.value = `Player${Math.floor(Math.random() * 100) + 1}`;
+        // Show loading spinner
+        loader.classList.add('spinning');
         
-        const savedCode = localStorage.getItem('rajaRaniGameCode');
-        const savedState = localStorage.getItem('rajaRaniGameState');
-        
-        if (savedCode && savedState) {
-            try {
-                const parsedState = JSON.parse(savedState);
-                
-                if (parsedState.timestamp && Date.now() - parsedState.timestamp < 3600000) {
-                    gameState.code = savedCode;
-                    Object.assign(gameState, parsedState);
+        setTimeout(() => {
+            playerNameInput.value = `Player${Math.floor(Math.random() * 100) + 1}`;
+            
+            const savedCode = localStorage.getItem('rajaRaniGameCode');
+            const savedState = localStorage.getItem('rajaRaniGameState');
+            
+            if (savedCode && savedState) {
+                try {
+                    const parsedState = JSON.parse(savedState);
                     
-                    currentPlayerId = localStorage.getItem('playerId');
-                    
-                    // Show game container if we're in a game
-                    if (currentPlayerId) {
-                        showGamePage();
+                    if (parsedState.timestamp && Date.now() - parsedState.timestamp < 3600000) {
+                        gameState.code = savedCode;
+                        Object.assign(gameState, parsedState);
+                        
+                        currentPlayerId = localStorage.getItem('playerId');
+                        
+                        // Show game container if we're in a game
+                        if (currentPlayerId) {
+                            showGamePage();
+                        } else {
+                            showHomePage();
+                        }
                     } else {
                         showHomePage();
                     }
-                } else {
+                } catch (e) {
+                    console.error('Error loading saved game:', e);
+                    generateGameCode();
                     showHomePage();
                 }
-            } catch (e) {
-                console.error('Error loading saved game:', e);
-                generateGameCode();
+            } else {
                 showHomePage();
             }
-        } else {
-            showHomePage();
-        }
-        
-        updateUI();
-        gameSync.start();
-        
-        // Check for auto-join
-        const autoJoinCode = localStorage.getItem('autoJoinCode');
-        const autoJoinName = localStorage.getItem('autoJoinName');
-        if (autoJoinCode && autoJoinName && !currentPlayerId) {
-            joinCodeInput.value = autoJoinCode;
-            playerNameInput.value = autoJoinName;
-            setTimeout(() => {
-                joinGame(autoJoinName, autoJoinCode);
-            }, 500);
-        }
+            
+            updateUI();
+            gameSync.start();
+            createParticles();
+            
+            // Check for auto-join
+            const autoJoinCode = localStorage.getItem('autoJoinCode');
+            const autoJoinName = localStorage.getItem('autoJoinName');
+            if (autoJoinCode && autoJoinName && !currentPlayerId) {
+                joinCodeInput.value = autoJoinCode;
+                playerNameInput.value = autoJoinName;
+                setTimeout(() => {
+                    joinGame(autoJoinName, autoJoinCode);
+                }, 500);
+            }
+            
+            // Hide loading spinner
+            loader.classList.remove('spinning');
+        }, 1000);
     }
 
-    // Show home page
+    // Show home page with 3D effects
     function showHomePage() {
         homePage.classList.remove('hidden');
         gameContainer.classList.add('hidden');
+        
+        // Add floating animation to home page elements
+        document.querySelectorAll('.start-card').forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.2}s`;
+        });
     }
 
     // Show game page
     function showGamePage() {
         homePage.classList.add('hidden');
         gameContainer.classList.remove('hidden');
+        
+        // Add 3D hover effects after a delay
+        setTimeout(add3DHoverEffects, 100);
     }
 
     // Exit game and return to home page
@@ -1480,7 +2238,7 @@
             saveGameState();
         }
         
-        alert("You have left the game. You can start a new game or join another one.");
+        showNotification("You have left the game. You can start a new game or join another one.");
     }
 
     // Generate a 5-6 character game code
@@ -1511,10 +2269,14 @@
         updateUI();
         saveGameState();
         
+        // Enhanced animation for code generation
         gameCodeEl.classList.add('pulse');
-        setTimeout(() => gameCodeEl.classList.remove('pulse'), 1000);
+        setTimeout(() => {
+            gameCodeEl.classList.remove('pulse');
+            gameCodeEl.classList.add('float-3d');
+        }, 2000);
         
-        alert(`🎮 New game created!\n\nGame Code: ${code}\n\nShare this code with your friends to join!`);
+        showNotification(`🎮 New game created!\n\nGame Code: ${code}\n\nShare this code with your friends to join!`);
         
         // Show game page after creating game
         showGamePage();
@@ -1534,6 +2296,9 @@
         playerCountDisplay.textContent = `Players: ${gameState.players.length}/15`;
         infoPlayerCount.textContent = `${gameState.players.length}/15`;
         
+        // Update round info
+        infoRound.textContent = gameState.round;
+        
         // Update game phase
         updateGamePhase();
         
@@ -1546,6 +2311,7 @@
         // Render cards if in card selection phase
         if (gameState.gamePhase === 'cardSelection') {
             renderCards();
+            setTimeout(add3DHoverEffects, 50);
         }
         
         // Render voting if in voting phase
@@ -1553,8 +2319,11 @@
             renderVoting();
         }
         
-        // Render scoreboard
-        renderScoreboard();
+        // Render round results if in results phase
+        if (gameState.gamePhase === 'results') {
+            renderRoundResults();
+            renderScoreboard();
+        }
         
         // Update button states
         updateButtonStates();
@@ -1564,21 +2333,6 @@
         
         // Update game info
         updateGameInfo();
-        
-        // Update current player's role display
-        updateYourRole();
-    }
-
-    // Update current player's role display
-    function updateYourRole() {
-        const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
-        if (currentPlayer && currentPlayer.role) {
-            yourRoleDisplay.textContent = currentPlayer.role;
-            yourRoleDisplay.className = `role-${currentPlayer.role.toLowerCase()}`;
-        } else {
-            yourRoleDisplay.textContent = '-';
-            yourRoleDisplay.className = '';
-        }
     }
 
     // Update game phase display
@@ -1593,7 +2347,8 @@
                 setupArea.style.display = 'block';
                 cardSelectionSection.classList.add('hidden');
                 votingSection.classList.add('hidden');
-                nextRoundSection.classList.add('hidden');
+                roundResultsSection.classList.add('hidden');
+                sidePanel.classList.remove('visible');
                 break;
             case 'cardSelection':
                 phaseText = 'Card Selection Phase';
@@ -1601,7 +2356,8 @@
                 setupArea.style.display = 'none';
                 cardSelectionSection.classList.remove('hidden');
                 votingSection.classList.add('hidden');
-                nextRoundSection.classList.add('hidden');
+                roundResultsSection.classList.add('hidden');
+                sidePanel.classList.remove('visible');
                 break;
             case 'voting':
                 phaseText = `Voting Round ${gameState.round}`;
@@ -1609,7 +2365,8 @@
                 setupArea.style.display = 'none';
                 cardSelectionSection.classList.add('hidden');
                 votingSection.classList.remove('hidden');
-                nextRoundSection.classList.add('hidden');
+                roundResultsSection.classList.add('hidden');
+                sidePanel.classList.remove('visible');
                 break;
             case 'results':
                 phaseText = `Round ${gameState.round} Results`;
@@ -1617,7 +2374,8 @@
                 setupArea.style.display = 'none';
                 cardSelectionSection.classList.add('hidden');
                 votingSection.classList.add('hidden');
-                nextRoundSection.classList.remove('hidden');
+                roundResultsSection.classList.remove('hidden');
+                sidePanel.classList.add('visible');
                 break;
             case 'ended':
                 phaseText = 'Game Ended - Leaderboard';
@@ -1625,23 +2383,23 @@
                 setupArea.style.display = 'none';
                 cardSelectionSection.classList.add('hidden');
                 votingSection.classList.add('hidden');
-                nextRoundSection.classList.add('hidden');
+                roundResultsSection.classList.add('hidden');
+                sidePanel.classList.add('visible');
                 break;
         }
         
         gamePhaseEl.textContent = `Phase: ${phaseText}`;
         gamePhaseEl.style.borderColor = phaseColor;
+        gamePhaseEl.style.background = `linear-gradient(135deg, ${phaseColor}20, ${phaseColor}10)`;
         infoGamePhase.textContent = phaseText;
     }
 
     // Update game flow steps
     function updateGameFlowSteps() {
-        // Reset all steps
         [step1, step2, step3, step4].forEach(step => {
             step.classList.remove('active', 'completed');
         });
         
-        // Mark completed and active steps based on game phase
         step1.classList.add('completed');
         
         switch (gameState.gamePhase) {
@@ -1669,20 +2427,11 @@
 
     // Update game info
     function updateGameInfo() {
-        // Update host name
-        const hostPlayer = gameState.players.find(p => p.isHost);
-        if (hostPlayer) {
-            infoHostName.textContent = `${hostPlayer.name} 👑`;
-        } else {
-            infoHostName.textContent = '-';
-        }
-        
-        // Update round display
         displayRoundEl.textContent = gameState.round;
         currentRoundEl.textContent = gameState.round;
     }
 
-    // Render the player list
+    // Render the player list - HIDE POINTS AND ROLES DURING GAMEPLAY
     function renderPlayerList() {
         playersListEl.innerHTML = '';
         
@@ -1700,18 +2449,32 @@
             let roleIcon = 'fas fa-user';
             let roleColor = '#666';
             let roleName = 'Hidden';
+            let displayPoints = '?';
             
-            if (player.role) {
-                const roleDef = roleDefinitions.find(r => r.name === player.role);
-                if (roleDef) {
-                    roleIcon = roleDef.icon;
-                    roleColor = roleDef.color;
-                    roleName = player.role;
+            // Only show points and roles in results or ended phases
+            if (gameState.gamePhase === 'results' || gameState.gamePhase === 'ended') {
+                if (player.role) {
+                    const roleDef = roleDefinitions.find(r => r.name === player.role);
+                    if (roleDef) {
+                        roleIcon = roleDef.icon;
+                        roleColor = roleDef.color;
+                        roleName = player.role;
+                    }
                 }
+                displayPoints = player.points;
+            } else if (gameState.gamePhase === 'waiting') {
+                displayPoints = 0;
+                roleName = 'Not assigned';
+            } else {
+                // cardSelection and voting phases - HIDE EVERYTHING
+                displayPoints = '?';
+                roleName = 'Hidden';
+                roleColor = '#666';
+                roleIcon = 'fas fa-user';
             }
             
             // Add crown for host
-            const hostBadge = player.isHost ? '<div style="position: absolute; top: 5px; right: 5px; color: gold;"><i class="fas fa-crown"></i></div>' : '';
+            const hostBadge = player.isHost ? '<div style="position: absolute; top: 10px; right: 10px; color: gold; font-size: 1.2rem;"><i class="fas fa-crown"></i></div>' : '';
             
             playerCard.innerHTML = `
                 ${hostBadge}
@@ -1719,7 +2482,7 @@
                     <i class="${roleIcon}"></i>
                 </div>
                 <div class="player-name">${player.name}</div>
-                <div class="player-points">${player.points}</div>
+                <div class="player-points">${displayPoints}</div>
                 <div class="player-role">${roleName}</div>
             `;
             
@@ -1745,18 +2508,17 @@
         }
     }
 
-    // Render role cards
+    // Render role cards - Only show to the card owner
     function renderCards() {
         cardsGrid.innerHTML = '';
         
-        // Ensure we have enough card slots for all players
         if (gameState.cards.length < gameState.players.length) {
             gameState.cards = new Array(gameState.players.length).fill(null);
         }
         
         for (let i = 0; i < gameState.players.length; i++) {
             const card = document.createElement('div');
-            card.className = 'card';
+            card.className = 'card shine';
             card.dataset.cardIndex = i;
             
             const cardData = gameState.cards[i];
@@ -1767,7 +2529,7 @@
                 card.classList.add('locked');
             }
             
-            if (isCurrentPlayerCard || (isTaken && gameState.gamePhase !== 'cardSelection')) {
+            if (isCurrentPlayerCard) {
                 card.classList.add('flipped');
             }
             
@@ -1784,14 +2546,14 @@
             const cardFront = document.createElement('div');
             cardFront.className = 'card-front';
             
-            if (isCurrentPlayerCard || (isTaken && gameState.gamePhase !== 'cardSelection')) {
-                // Show card details to owner or after selection phase
+            if (isCurrentPlayerCard) {
+                // Show card details only to owner during selection
                 const roleDef = roleDefinitions.find(r => r.name === cardData.role);
                 const player = gameState.players.find(p => p.id === cardData.playerId);
                 
                 cardFront.innerHTML = `
                     <i class="${roleDef.icon}" style="color: ${roleDef.color};"></i>
-                    <div class="card-role">${cardData.role}</div>
+                    <div class="card-role" style="color: ${roleDef.color}">${cardData.role}</div>
                     <div class="card-points">${cardData.points}</div>
                     <div class="card-player">${player ? player.name : 'Taken'}</div>
                 `;
@@ -1826,7 +2588,7 @@
         }
     }
 
-    // Render voting interface
+    // Render voting interface - HIDE ALL INFORMATION
     function renderVoting() {
         votingGrid.innerHTML = '';
         
@@ -1835,14 +2597,16 @@
         // Only Police can vote and their vote matters
         if (currentPlayer && currentPlayer.role === 'Police') {
             votingInstruction.textContent = "🔍 You are the Police! Your vote decides if the Thirudan is caught. Find the Thirudan!";
+            votingInstruction.style.color = '#2196F3';
         } else {
             votingInstruction.textContent = "🎭 Only Police can identify the Thirudan. Watch as the Police tries to find the thief!";
+            votingInstruction.style.color = '#9C27B0';
         }
         
         const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
         
         sortedPlayers.forEach((player) => {
-            if (player.id === currentPlayerId) return; // Don't show self for voting
+            if (player.id === currentPlayerId) return;
             
             const playerCard = document.createElement('div');
             playerCard.className = 'player-card';
@@ -1853,25 +2617,14 @@
                 playerCard.classList.add('voted');
             }
             
-            let roleIcon = 'fas fa-user';
-            let roleColor = '#666';
-            
-            // Show role to everyone during voting
-            if (player.role) {
-                const roleDef = roleDefinitions.find(r => r.name === player.role);
-                if (roleDef) {
-                    roleIcon = roleDef.icon;
-                    roleColor = roleDef.color;
-                }
-            }
-            
+            // HIDE ALL INFORMATION - just show generic avatar and name
             playerCard.innerHTML = `
-                <div class="player-avatar" style="border-color: ${roleColor}">
-                    <i class="${roleIcon}"></i>
+                <div class="player-avatar" style="border-color: #666">
+                    <i class="fas fa-user"></i>
                 </div>
                 <div class="player-name">${player.name}</div>
-                <div class="player-points">${player.points}</div>
-                <div class="player-role">${player.role || '?'}</div>
+                <div class="player-points">?</div>
+                <div class="player-role">?</div>
             `;
             
             // Only Police can click to vote
@@ -1887,7 +2640,7 @@
         submitVoteBtn.disabled = !isPolice || !gameState.votes[currentPlayerId];
     }
 
-    // Render scoreboard
+    // Render scoreboard - Show accumulated scores
     function renderScoreboard() {
         scoreTableEl.innerHTML = '';
         
@@ -1924,6 +2677,59 @@
         });
     }
 
+    // Render round results - Show everything
+    function renderRoundResults() {
+        const sortedPlayers = [...gameState.players].sort((a, b) => b.points - a.points);
+        
+        roundResultsGrid.innerHTML = '';
+        
+        sortedPlayers.forEach((player, index) => {
+            const resultCard = document.createElement('div');
+            resultCard.className = 'result-card';
+            if (index === 0) {
+                resultCard.classList.add('winner');
+            }
+            
+            const roleDef = roleDefinitions.find(r => r.name === player.role);
+            const roleIcon = roleDef ? roleDef.icon : 'fas fa-user';
+            const roleColor = roleDef ? roleDef.color : '#666';
+            
+            // Find if this player gained points this round
+            let pointsChange = '';
+            let pointsClass = 'points-same';
+            
+            if (player.lastRoundPoints !== undefined) {
+                const change = player.points - player.lastRoundPoints;
+                if (change > 0) {
+                    pointsChange = `+${change} ⬆`;
+                    pointsClass = 'points-up';
+                } else if (change < 0) {
+                    pointsChange = `${change} ⬇`;
+                    pointsClass = 'points-down';
+                } else {
+                    pointsChange = `No change`;
+                    pointsClass = 'points-same';
+                }
+            } else {
+                // First round - show starting points
+                pointsChange = `Starting: ${player.points}`;
+                pointsClass = 'points-up';
+            }
+            
+            resultCard.innerHTML = `
+                <div style="font-size: 2rem; color: ${roleColor}; margin-bottom: 10px;">
+                    <i class="${roleIcon}"></i>
+                </div>
+                <div style="font-weight: bold; margin-bottom: 5px; font-size: 1.2rem;">${player.name}</div>
+                <div style="font-size: 1.5rem; color: gold; margin-bottom: 10px; font-weight: bold;">${player.points}</div>
+                <div style="font-size: 1rem; margin-bottom: 5px;">${player.role || 'No role'}</div>
+                <div class="result-points-change ${pointsClass}">${pointsChange}</div>
+            `;
+            
+            roundResultsGrid.appendChild(resultCard);
+        });
+    }
+
     // Update button states
     function updateButtonStates() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
@@ -1932,23 +2738,12 @@
         // Start Game button
         if (gameState.players.length >= 4 && isHostNow && gameState.gamePhase === 'waiting') {
             startGameBtn.disabled = false;
-            startGameBtn.style.opacity = '1';
-            startGameBtn.style.cursor = 'pointer';
-            startGameBtn.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
-            startGameBtn.style.color = 'white';
-            startGameBtn.style.border = '3px solid #4CAF50';
-            startGameBtn.style.boxShadow = '0 0 20px rgba(76, 175, 80, 0.7)';
-            
+            startGameBtn.classList.add('pulse');
             startGameDescription.textContent = `✅ READY! ${gameState.players.length} players joined. You are the HOST. Click START GAME!`;
             startGameDescription.style.color = '#4CAF50';
-            startGameDescription.style.fontWeight = 'bold';
         } else {
             startGameBtn.disabled = true;
-            startGameBtn.style.opacity = '0.5';
-            startGameBtn.style.cursor = 'not-allowed';
-            startGameBtn.style.background = '';
-            startGameBtn.style.border = '';
-            startGameBtn.style.boxShadow = '';
+            startGameBtn.classList.remove('pulse');
             
             if (gameState.players.length < 4) {
                 startGameDescription.textContent = `❌ Need ${4 - gameState.players.length} more players to start. (${gameState.players.length}/4)`;
@@ -2048,30 +2843,29 @@
         statusMessageEl.className = `status-message status-${type}`;
     }
 
-    // Select a card - IMPROVED: First 4 players get Raja, Rani, Thirudan, Police
+    // Select a card - Store temporary points, don't update total yet
     function selectCard(cardIndex) {
-        // Don't allow if game phase is not cardSelection
         if (gameState.gamePhase !== 'cardSelection') {
-            alert('Card selection is not active right now!');
+            showNotification('Card selection is not active right now!');
             return;
         }
         
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer) {
-            alert('You are not in the game!');
+            showNotification('You are not in the game!');
             return;
         }
         
         // Check if current player already has a card assigned
         const playerAlreadyHasCard = gameState.cards.some(card => card && card.playerId === currentPlayerId);
         if (playerAlreadyHasCard) {
-            alert('You have already selected a card!');
+            showNotification('You have already selected a card!');
             return;
         }
         
         // Check if this specific card is already taken
         if (gameState.cards[cardIndex] && gameState.cards[cardIndex].playerId) {
-            alert('This card has already been taken by another player! Choose a different card.');
+            showNotification('This card has already been taken by another player! Choose a different card.');
             return;
         }
         
@@ -2125,18 +2919,19 @@
             gameState.policeId = currentPlayerId;
         }
         
-        // Create card data
+        // Create card data - store the role and starting points
         gameState.cards[cardIndex] = {
             role,
             points,
             playerId: currentPlayerId
         };
         
-        // Update player
+        // Update player - store role but DON'T update total points yet
         const playerIndex = gameState.players.findIndex(p => p.id === currentPlayerId);
         if (playerIndex !== -1) {
             gameState.players[playerIndex].role = role;
-            gameState.players[playerIndex].points = points;
+            // Store round points separately from total points
+            gameState.players[playerIndex].roundPoints = points;
         }
         
         showRoleReveal(role, points);
@@ -2144,29 +2939,34 @@
         updateUI();
     }
 
-    // Show role reveal modal
+    // Show role reveal modal with enhanced 3D effect
     function showRoleReveal(role, points) {
         const roleDef = roleDefinitions.find(r => r.name === role);
         
         roleIconEl.className = roleDef.icon;
         roleIconEl.style.color = roleDef.color;
         roleNameEl.textContent = role;
+        roleNameEl.style.color = roleDef.color;
         rolePointsEl.textContent = `${points} points`;
         roleDescriptionEl.textContent = roleDef.description;
         
         roleRevealModal.style.display = 'flex';
+        
+        // Add 3D animation to modal
+        const modalContent = roleRevealModal.querySelector('.modal-content');
+        modalContent.style.animation = 'modalAppear 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
     }
 
     // Select a vote - Only Police can vote
     function selectVote(playerId) {
         if (playerId === currentPlayerId) {
-            alert("You cannot vote for yourself!");
+            showNotification("You cannot vote for yourself!");
             return;
         }
         
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || currentPlayer.role !== 'Police') {
-            alert("Only Police can vote!");
+            showNotification("Only Police can vote!");
             return;
         }
         
@@ -2175,81 +2975,103 @@
         
         saveGameState();
         updateUI();
+        
+        // Visual feedback for vote selection
+        const votedCard = document.querySelector(`.player-card[data-player-id="${playerId}"]`);
+        if (votedCard) {
+            votedCard.classList.add('voted');
+            votedCard.style.animation = 'pulse 0.5s ease-in-out';
+            setTimeout(() => {
+                votedCard.style.animation = '';
+            }, 500);
+        }
     }
 
     // Start the game
     function startGame() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || !currentPlayer.isHost) {
-            alert('Only the HOST can start the game!');
+            showNotification('Only the HOST can start the game!');
             return;
         }
         
         if (gameState.players.length < 4) {
-            alert(`Need at least 4 players to start! Currently have ${gameState.players.length} players.`);
+            showNotification(`Need at least 4 players to start! Currently have ${gameState.players.length} players.`);
             return;
         }
         
         if (gameState.gamePhase !== 'waiting') {
-            alert('Game has already started!');
+            showNotification('Game has already started!');
             return;
         }
         
-        gameState.gamePhase = 'cardSelection';
-        gameState.cards = new Array(gameState.players.length).fill(null);
-        gameState.policeVote = null;
-        gameState.thirudanId = null;
-        gameState.policeId = null;
-        gameState.votes = {};
-        
-        saveGameState();
-        updateUI();
-        
-        alert('🎮 Game started! Each player should now tap a card to get their hidden role.\n\n⚠️ First 4 players will get Raja, Rani, Thirudan, and Police roles!');
+        // Animation for game start
+        startGameBtn.classList.add('pulse');
+        setTimeout(() => {
+            startGameBtn.classList.remove('pulse');
+            
+            gameState.gamePhase = 'cardSelection';
+            gameState.cards = new Array(gameState.players.length).fill(null);
+            gameState.policeVote = null;
+            gameState.thirudanId = null;
+            gameState.policeId = null;
+            gameState.votes = {};
+            
+            saveGameState();
+            updateUI();
+            
+            showNotification('🎮 Game started! Each player should now tap a card to get their hidden role.\n\n⚠️ First 4 players will get Raja, Rani, Thirudan, and Police roles!');
+        }, 500);
     }
 
     // Continue to voting
     function continueToVoting() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || !currentPlayer.isHost) {
-            alert('Only the HOST can continue to voting!');
+            showNotification('Only the HOST can continue to voting!');
             return;
         }
         
         const playersWithCards = gameState.players.filter(p => p.role !== null).length;
         if (playersWithCards < gameState.players.length) {
-            alert(`Not all players have selected cards yet! ${playersWithCards}/${gameState.players.length} players have cards.`);
+            showNotification(`Not all players have selected cards yet! ${playersWithCards}/${gameState.players.length} players have cards.`);
             return;
         }
         
         // Check if Police role was assigned (should always be for first 4 players)
         if (!gameState.policeId) {
-            alert('Error: Police role was not assigned! Game cannot continue.');
+            showNotification('Error: Police role was not assigned! Game cannot continue.');
             return;
         }
         
-        gameState.gamePhase = 'voting';
-        gameState.votes = {};
-        gameState.policeVote = null;
-        
-        saveGameState();
-        updateUI();
-        
-        alert(`🔍 Voting Round ${gameState.round} started! Only Police can vote to identify the Thirudan.`);
+        // Animation for transition
+        continueToVotingBtn.classList.add('pulse');
+        setTimeout(() => {
+            continueToVotingBtn.classList.remove('pulse');
+            
+            gameState.gamePhase = 'voting';
+            gameState.votes = {};
+            gameState.policeVote = null;
+            
+            saveGameState();
+            updateUI();
+            
+            showNotification(`🔍 Voting Round ${gameState.round} started! Only Police can vote to identify the Thirudan.`);
+        }, 500);
     }
 
     // Submit vote - Only Police can submit
     function submitVote() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || currentPlayer.role !== 'Police') {
-            alert('Only Police can vote!');
+            showNotification('Only Police can vote!');
             return;
         }
         
         const votedPlayerId = gameState.votes[currentPlayerId];
         
         if (!votedPlayerId) {
-            alert('Please select a player to vote for!');
+            showNotification('Please select a player to vote for!');
             return;
         }
         
@@ -2258,14 +3080,14 @@
         saveGameState();
         updateUI();
         
-        alert('✅ Your vote has been submitted! Only your vote as Police matters.');
+        showNotification('✅ Your vote has been submitted! Only your vote as Police matters.');
     }
 
     // Clear vote
     function clearVote() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || currentPlayer.role !== 'Police') {
-            alert('Only Police can clear vote!');
+            showNotification('Only Police can clear vote!');
             return;
         }
         
@@ -2276,94 +3098,126 @@
         updateUI();
     }
 
-    // Show voting results
+    // Show voting results - Update total points after round completion
     function showVotingResults() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || !currentPlayer.isHost) {
-            alert('Only the HOST can show results!');
+            showNotification('Only the HOST can show results!');
             return;
         }
         
         // Check if Police has voted
         if (gameState.policeVote === null) {
-            alert('Police has not voted yet!');
+            showNotification('Police has not voted yet!');
             return;
         }
         
-        gameState.gamePhase = 'results';
-        
-        // Check if Police correctly identified Thirudan
-        const policeCorrect = gameState.policeVote === gameState.thirudanId;
-        
-        // Update points - ONLY Police and Thirudan get points
-        gameState.players.forEach(player => {
-            if (player.id === gameState.policeId) {
-                player.points += policeCorrect ? 100 : 0;
-            } else if (player.id === gameState.thirudanId) {
-                player.points += policeCorrect ? 0 : 100;
+        // Animation for showing results
+        hostContinueAfterVote.classList.add('pulse');
+        setTimeout(() => {
+            hostContinueAfterVote.classList.remove('pulse');
+            
+            gameState.gamePhase = 'results';
+            
+            // Store previous round points for comparison
+            gameState.players.forEach(player => {
+                player.lastRoundPoints = player.points;
+            });
+            
+            // Check if Police correctly identified Thirudan
+            const policeCorrect = gameState.policeVote === gameState.thirudanId;
+            
+            // Update total points - Add round points and bonus
+            gameState.players.forEach(player => {
+                // Add the round points (starting points from role)
+                player.points += player.roundPoints || 0;
+                
+                // Add bonus points for Police or Thirudan
+                if (player.id === gameState.policeId) {
+                    player.points += policeCorrect ? 100 : 0;
+                } else if (player.id === gameState.thirudanId) {
+                    player.points += policeCorrect ? 0 : 100;
+                }
+                
+                // Reset round points for next round
+                player.roundPoints = 0;
+            });
+            
+            // Update round result message
+            const thirudanPlayer = gameState.players.find(p => p.id === gameState.thirudanId);
+            const thirudanName = thirudanPlayer ? thirudanPlayer.name : 'Thirudan';
+            
+            const policePlayer = gameState.players.find(p => p.id === gameState.policeId);
+            const policeName = policePlayer ? policePlayer.name : 'Police';
+            
+            if (policeCorrect) {
+                roundResult.textContent = `✅ Police (${policeName}) correctly identified ${thirudanName} as the Thirudan!\nPolice gets 100 bonus points.`;
+                roundResult.style.color = '#4CAF50';
+            } else {
+                roundResult.textContent = `❌ Police (${policeName}) failed to identify ${thirudanName} as the Thirudan!\nThirudan gets 100 bonus points.`;
+                roundResult.style.color = '#f44336';
             }
-            // Other players don't get points
-        });
-        
-        // Update round result message
-        const thirudanPlayer = gameState.players.find(p => p.id === gameState.thirudanId);
-        const thirudanName = thirudanPlayer ? thirudanPlayer.name : 'Thirudan';
-        
-        const policePlayer = gameState.players.find(p => p.id === gameState.policeId);
-        const policeName = policePlayer ? policePlayer.name : 'Police';
-        
-        if (policeCorrect) {
-            roundResult.textContent = `✅ Police (${policeName}) correctly identified ${thirudanName} as the Thirudan!\nPolice gains 100 points.`;
-        } else {
-            roundResult.textContent = `❌ Police (${policeName}) failed to identify ${thirudanName} as the Thirudan!\nThirudan gains 100 points.`;
-        }
-        
-        saveGameState();
-        updateUI();
+            
+            saveGameState();
+            updateUI();
+        }, 500);
     }
 
     // Next round - Reset for new card selection
     function nextRound() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || !currentPlayer.isHost) {
-            alert('Only the HOST can start next round!');
+            showNotification('Only the HOST can start next round!');
             return;
         }
         
-        gameState.round++;
-        
-        // Reset for next round - New cards for everyone
-        gameState.cards = new Array(gameState.players.length).fill(null);
-        gameState.votes = {};
-        gameState.policeVote = null;
-        gameState.thirudanId = null;
-        gameState.policeId = null;
-        
-        // Reset roles for all players but keep their accumulated points
-        gameState.players.forEach(player => {
-            player.role = null;
-        });
-        
-        gameState.gamePhase = 'cardSelection';
-        
-        saveGameState();
-        updateUI();
-        
-        alert(`🔄 Round ${gameState.round} started! Everyone gets new cards. First 4 players will get Raja, Rani, Thirudan, Police roles!`);
+        // Animation for next round
+        nextRoundBtn.classList.add('pulse');
+        setTimeout(() => {
+            nextRoundBtn.classList.remove('pulse');
+            
+            gameState.round++;
+            
+            // Reset for next round - New cards for everyone
+            gameState.cards = new Array(gameState.players.length).fill(null);
+            gameState.votes = {};
+            gameState.policeVote = null;
+            gameState.thirudanId = null;
+            gameState.policeId = null;
+            
+            // Reset roles for all players but keep their accumulated points
+            gameState.players.forEach(player => {
+                player.role = null;
+                player.roundPoints = 0;
+            });
+            
+            gameState.gamePhase = 'cardSelection';
+            
+            saveGameState();
+            updateUI();
+            
+            showNotification(`🔄 Round ${gameState.round} started! Everyone gets new cards. First 4 players will get Raja, Rani, Thirudan, Police roles!`);
+        }, 500);
     }
 
     // End game
     function endGame() {
         const currentPlayer = gameState.players.find(p => p.id === currentPlayerId);
         if (!currentPlayer || !currentPlayer.isHost) {
-            alert('Only the HOST can end the game!');
+            showNotification('Only the HOST can end the game!');
             return;
         }
         
-        gameState.gamePhase = 'ended';
-        saveGameState();
-        updateUI();
-        showLeaderboard();
+        // Animation for ending game
+        endGameBtn.classList.add('pulse');
+        setTimeout(() => {
+            endGameBtn.classList.remove('pulse');
+            
+            gameState.gamePhase = 'ended';
+            saveGameState();
+            updateUI();
+            showLeaderboard();
+        }, 500);
     }
 
     // Show leaderboard
@@ -2383,14 +3237,14 @@
             leaderboardPlayer.className = 'leaderboard-player';
             
             if (index === 0) {
-                leaderboardPlayer.style.background = 'rgba(255, 215, 0, 0.2)';
-                leaderboardPlayer.style.border = '2px solid gold';
+                leaderboardPlayer.style.background = 'linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 204, 0, 0.2))';
+                leaderboardPlayer.style.border = '3px solid gold';
             } else if (index === 1) {
-                leaderboardPlayer.style.background = 'rgba(192, 192, 192, 0.2)';
-                leaderboardPlayer.style.border = '2px solid silver';
+                leaderboardPlayer.style.background = 'linear-gradient(135deg, rgba(192, 192, 192, 0.3), rgba(192, 192, 192, 0.2))';
+                leaderboardPlayer.style.border = '3px solid silver';
             } else if (index === 2) {
-                leaderboardPlayer.style.background = 'rgba(205, 127, 50, 0.2)';
-                leaderboardPlayer.style.border = '2px solid #CD7F32';
+                leaderboardPlayer.style.background = 'linear-gradient(135deg, rgba(205, 127, 50, 0.3), rgba(205, 127, 50, 0.2))';
+                leaderboardPlayer.style.border = '3px solid #CD7F32';
             }
             
             const roleDef = roleDefinitions.find(r => r.name === player.role);
@@ -2402,7 +3256,7 @@
             leaderboardPlayer.innerHTML = `
                 <div class="leaderboard-rank">${index + 1}</div>
                 <div style="margin-right: 15px;">
-                    <i class="${roleIcon}" style="font-size: 2rem; color: ${roleColor};"></i>
+                    <i class="${roleIcon}" style="font-size: 2.5rem; color: ${roleColor};"></i>
                 </div>
                 <div class="leaderboard-info">
                     <div class="leaderboard-name">${player.name}${hostBadge}</div>
@@ -2431,7 +3285,7 @@
                 scoreboardPlayer.className = 'leaderboard-player';
                 
                 if (index === 0) {
-                    scoreboardPlayer.style.background = 'rgba(255, 215, 0, 0.1)';
+                    scoreboardPlayer.style.background = 'linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 204, 0, 0.1))';
                 }
                 
                 const roleDef = roleDefinitions.find(r => r.name === player.role);
@@ -2443,7 +3297,7 @@
                 scoreboardPlayer.innerHTML = `
                     <div class="leaderboard-rank">${index + 1}</div>
                     <div style="margin-right: 15px;">
-                        <i class="${roleIcon}" style="font-size: 2rem; color: ${roleColor};"></i>
+                        <i class="${roleIcon}" style="font-size: 2.5rem; color: ${roleColor};"></i>
                     </div>
                     <div class="leaderboard-info">
                         <div class="leaderboard-name">${player.name}${hostBadge}</div>
@@ -2462,17 +3316,17 @@
     // Join a game
     function joinGame(name, code) {
         if (!name.trim()) {
-            alert('Please enter your name!');
+            showNotification('Please enter your name!');
             return false;
         }
         
         if (!code || code.length < 5 || code.length > 6) {
-            alert('Please enter a valid 5-6 character game code!');
+            showNotification('Please enter a valid 5-6 character game code!');
             return false;
         }
         
         if (code.toUpperCase() !== gameState.code) {
-            alert('Invalid game code! Please check the code and try again.');
+            showNotification('Invalid game code! Please check the code and try again.');
             return false;
         }
         
@@ -2481,10 +3335,10 @@
             currentPlayerId = existingPlayer.id;
             localStorage.setItem('playerId', existingPlayer.id);
             
-            alert(`Welcome back, ${name}!`);
+            showNotification(`Welcome back, ${name}!`);
         } else {
             if (gameState.players.length >= 15) {
-                alert('Game is full! Maximum 15 players allowed.');
+                showNotification('Game is full! Maximum 15 players allowed.');
                 return false;
             }
             
@@ -2494,8 +3348,9 @@
                 name: name.trim(),
                 role: null,
                 points: 0,
+                roundPoints: 0,
                 color: getRandomColor(),
-                isHost: gameState.players.length === 0 // FIRST PLAYER IS HOST
+                isHost: gameState.players.length === 0
             };
             
             gameState.players.push(player);
@@ -2506,9 +3361,9 @@
             localStorage.setItem('autoJoinName', name.trim());
             
             if (player.isHost) {
-                alert(`👑 Welcome, ${name}! You are the HOST. Start the game when 4+ players join.`);
+                showNotification(`👑 Welcome, ${name}! You are the HOST. Start the game when 4+ players join.`);
             } else {
-                alert(`✅ Welcome to the game, ${name}!`);
+                showNotification(`✅ Welcome to the game, ${name}!`);
             }
         }
         
@@ -2541,7 +3396,7 @@
     // Copy game code to clipboard
     function copyGameCode() {
         if (!gameState.code) {
-            alert('Generate a game code first!');
+            showNotification('Generate a game code first!');
             return;
         }
         
@@ -2550,28 +3405,58 @@
                 const originalText = copyCodeBtn.innerHTML;
                 copyCodeBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
                 copyCodeBtn.classList.add('btn-secondary');
+                copyCodeBtn.style.animation = 'pulse 0.5s ease-in-out';
                 
                 setTimeout(() => {
                     copyCodeBtn.innerHTML = originalText;
                     copyCodeBtn.classList.remove('btn-secondary');
+                    copyCodeBtn.style.animation = '';
                 }, 2000);
             })
             .catch(err => {
                 console.error('Failed to copy: ', err);
-                alert('Failed to copy code to clipboard');
+                showNotification('Failed to copy code to clipboard');
             });
+    }
+
+    // Enhanced notification system
+    function showNotification(message) {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = 'status-message status-info';
+        notification.style.position = 'fixed';
+        notification.style.top = '80px';
+        notification.style.right = '20px';
+        notification.style.zIndex = '10000';
+        notification.style.maxWidth = '300px';
+        notification.style.transform = 'translateZ(50px)';
+        notification.style.boxShadow = '0 15px 35px rgba(0, 0, 0, 0.5)';
+        notification.style.animation = 'modalAppear 0.3s ease-out';
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        // Remove notification after 3 seconds
+        setTimeout(() => {
+            notification.style.animation = 'modalAppear 0.3s ease-out reverse';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
     }
 
     // Emergency host assignment
     function makeMeHost() {
         if (gameState.players.length === 0) {
-            alert('No players in the game yet!');
+            showNotification('No players in the game yet!');
             return;
         }
         
         const playerIndex = gameState.players.findIndex(p => p.id === currentPlayerId);
         if (playerIndex === -1) {
-            alert('You are not in the game!');
+            showNotification('You are not in the game!');
             return;
         }
         
@@ -2584,7 +3469,7 @@
         saveGameState();
         updateUI();
         
-        alert(`👑 You are now the HOST! You can start the game.`);
+        showNotification(`👑 You are now the HOST! You can start the game.`);
     }
 
     // Add emergency button to HTML
@@ -2666,6 +3551,9 @@
     document.addEventListener('DOMContentLoaded', function() {
         initGame();
         setTimeout(addEmergencyButton, 1000);
+        
+        // Add touch event listeners for mobile
+        document.addEventListener('touchstart', function() {}, {passive: true});
     });
 </script>
 </body>
